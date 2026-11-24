@@ -23,8 +23,8 @@
     <style>
         body{
             /* 加载背景图 */
-            background-image: url(https://open.saintic.com/api/bingPic/);
-
+            /*background-image: url(https://open.saintic.com/api/bingPic/);*/
+			background-image: url(https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN);
 			/* 加载背景图-随机 */
 			/* background-image: url(https://api.kdcc.cn/img/rand.php); */
             /* 背景图垂直、水平均居中 */
@@ -442,7 +442,9 @@ function xbak(){
 function obak(){
     document.getElementById('ob').style.display="none";
     document.getElementById('xb').style.display="";
-    document.body.style.backgroundImage="url(https://open.saintic.com/api/bingPic/)"
+	// 背景图片：`resolution=1920` = 1080P；改成 `UHD` 就是 4K；`index=0` 今天，`1`昨天，最多 7；`mkt=zh-CN` 国内中文区，可选en-US、en-GB、en-AU、ja-JP、fr-FR等
+	document.body.style.backgroundImage="url(https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN)"
+    //document.body.style.backgroundImage="url(https://open.saintic.com/api/bingPic/)"
     // document.getElementById('footer').style.color="rgba(255, 255, 255, 0.5)"
     document.getElementById("circle").style.backgroundColor="rgba(255, 255, 255,0.2)"
     document.getElementById("yib1").style.color="rgba(255, 255, 255, 0.8)"
