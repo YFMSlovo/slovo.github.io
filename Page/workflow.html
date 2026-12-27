@@ -8,7 +8,6 @@
 <link rel="shortcut icon" href="../favicon.png" type="image/x-icon">
 <meta name="description" content="There is nothing, there is everything">
 <meta name="author" content="Yifei Miao">
-<meta name="viewport" content="width=device-width, initial-scale=0.6, minimum-scale=0.5, maximum-scale=2.0, user-scalable=yes" />
 <meta property="og:title" content="Miao Boring Page" />
 <meta property="og:description" content="A Boring Page" />
 <meta property="og:type" content="website" />
@@ -17,10 +16,8 @@
 <link rel="apple-touch-icon-precomposed" sizes="72x72" href="../img/ico/icon-72.png">
 <link rel="apple-touch-icon-precomposed" sizes="114x114" href="../img/ico/icon-114.png">
 <link rel="apple-touch-icon-precomposed" sizes="144x144" href="../img/ico/icon-144.png">
-<!-- <embed src="../music/another.mp3" hidden="true" autostart="true" loop="true" width="0px" height="0px">  -->
-<!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
-<script src="https://pv.sohu.com/cityjson?ie=utf-8"></script>  
-
+<!-- <embed src="../music/another.mp3" hidden="true" autostart="true" loop="true" width="0px" height="0px"> -->
+<script src="https://pv.sohu.com/cityjson?ie=utf-8"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -171,6 +168,25 @@
   .pal-btn:active { transform: translateX(2px) scale(.98); }
   .pal-btn .dot {
     width: 8px; height: 8px; border-radius: 50%; flex: none;
+  }
+
+  .pal-btn.special {
+    border-style: dashed;
+    border-color: #2e3d55;
+    color: #8fb8e8;
+    background: #131a25;
+  }
+  .pal-btn.special:hover {
+    border-color: #4a9eff;
+    color: #fff;
+    background: #1a2536;
+  }
+  .pal-btn.special .plus {
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; line-height: 1;
+    color: #4a9eff;
+    flex: none;
   }
 
   .sidebar-foot { display: flex; gap: 8px; }
@@ -341,10 +357,177 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity .25s, transform .25s;
-    z-index: 100;
+    z-index: 300;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ============ 自定义节点弹窗 ============ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 13, .72);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .modal-backdrop.show { display: flex; }
+
+  .modal {
+    width: 440px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 80px);
+    background: #10141c;
+    border: 1px solid #232c3c;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid #1c2330;
+  }
+  .modal-title { font-size: 13.5px; font-weight: 600; color: #dbe4f0; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: #6b7688;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    transition: color .15s;
+  }
+  .modal-close:hover { color: #fff; }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal-body::-webkit-scrollbar { width: 6px; }
+  .modal-body::-webkit-scrollbar-thumb { background: #232c3c; border-radius: 3px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11.5px; color: #8b97a9; font-weight: 600; }
+
+  .field input[type="text"] {
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #212a39;
+    background: #161c27;
+    color: #e6edf7;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input[type="text"]:focus { border-color: #4a9eff; }
+
+  .port-section { display: flex; flex-direction: column; gap: 8px; }
+  .port-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #8b97a9;
+    font-weight: 600;
+  }
+
+  .mini-btn {
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #263147;
+    background: #161c27;
+    color: #8fb8e8;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .mini-btn:hover { background: #1d2634; border-color: #35476a; color: #fff; }
+
+  .port-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .port-row-editor {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .port-name-input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid #212a39;
+    background: #161c27;
+    color: #e6edf7;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .port-name-input:focus { border-color: #4a9eff; }
+
+  .port-type-select {
+    width: 118px;
+    flex: none;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #212a39;
+    background: #161c27;
+    color: #c3cddd;
+    font-size: 11.5px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .port-type-select:focus { border-color: #4a9eff; }
+
+  .port-del {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 7px;
+    border: 1px solid #212a39;
+    background: #161c27;
+    color: #6b7688;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .port-del:hover { color: #ff6b6b; border-color: #4a2020; background: #241619; }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 13px 18px;
+    border-top: 1px solid #1c2330;
+  }
+  .modal-foot .btn { flex: none; padding: 8px 18px; }
+
+  .btn.primary {
+    background: linear-gradient(135deg, #4a9eff, #3b7fd4);
+    border-color: #4a9eff;
+    color: #fff;
+  }
+  .btn.primary:hover {
+    background: linear-gradient(135deg, #63adff, #4a8fe4);
+    border-color: #63adff;
+  }
 </style>
 </head>
 <body>
@@ -359,13 +542,8 @@
       </div>
     </div>
 
-    <div class="section-title">示例工作流</div>
-    <select class="example-select" id="exampleSelect">
-      <option value="image">图像生成</option>
-      <option value="video">视频生成</option>
-      <option value="agent">Agent 搭建</option>
-      <option value="quant">量化交易策略</option>
-    </select>
+    <div class="section-title">应用场景</div>
+    <select class="example-select" id="sceneSelect"></select>
 
     <div class="section-title">节点库</div>
     <div class="palette" id="palette"></div>
@@ -379,8 +557,44 @@
   <main class="canvas" id="canvas">
     <svg class="edges" id="edges"></svg>
     <div class="nodes" id="nodesLayer"></div>
-    <div class="hint">滚轮缩放 · 空白处拖拽平移 · Delete 删除选中节点</div>
+    <div class="hint">滚轮缩放 · 空白处拖拽平移 · Delete 删除选中节点 · 点击节点库添加节点</div>
   </main>
+</div>
+
+<!-- ============ 自定义节点弹窗 ============ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">自定义通用节点</span>
+      <button class="modal-close" id="modalClose" type="button">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="customName">节点名称</label>
+        <input type="text" id="customName" placeholder="例如：数据融合" maxlength="24">
+      </div>
+
+      <div class="port-section">
+        <div class="port-section-head">
+          <span>输入端口</span>
+          <button class="mini-btn" id="addInputPort" type="button">+ 添加</button>
+        </div>
+        <div class="port-list" id="inputPortList"></div>
+      </div>
+
+      <div class="port-section">
+        <div class="port-section-head">
+          <span>输出端口</span>
+          <button class="mini-btn" id="addOutputPort" type="button">+ 添加</button>
+        </div>
+        <div class="port-list" id="outputPortList"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn primary" id="modalConfirm" type="button">添加到画布</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -392,7 +606,7 @@
      ============================================================ */
 
   const TYPE_COLORS = {
-    // 图像
+    /* 视觉生成 */
     MODEL:        '#a78bfa',
     CLIP:         '#fbbf24',
     VAE:          '#f472b6',
@@ -400,33 +614,96 @@
     LATENT:       '#e879f9',
     IMAGE:        '#34d399',
     MASK:         '#22d3ee',
-    // 视频
     VIDEO:        '#fb923c',
-    // Agent
+
+    /* Agent */
     PROMPT:       '#60a5fa',
     TEXT:         '#a3e635',
     MEMORY:       '#f59e0b',
     TOOL:         '#c084fc',
-    AGENT:        '#22d3ee',
-    // 量化
-    DATA:         '#2dd4bf',
+    AGENT:        '#2dd4bf',
+
+    /* 量化交易 */
+    DATA:         '#14b8a6',
     INDICATOR:    '#818cf8',
     SIGNAL:       '#f472b6',
     ORDER:        '#facc15',
     STATUS:       '#94a3b8',
     REPORT:       '#fb7185',
-    PORTFOLIO:    '#4ade80'
+    PORTFOLIO:    '#4ade80',
+
+    /* 程序编辑 */
+    CODE:         '#86efac',
+    AST:          '#c4b5fd',
+    DIFF:         '#fdba74',
+    TEST:         '#fde047',
+
+    /* 数学计算 */
+    NUMBER:       '#93c5fd',
+    VECTOR:       '#f0abfc',
+    MATRIX:       '#5eead4',
+    EXPR:         '#fca5a5',
+    RESULT:       '#bef264',
+
+    /* 仿真模拟 */
+    PARAM:        '#fcd34d',
+    BOUNDARY:     '#f9a8d4',
+    MESH:         '#ddd6fe',
+    STATE:        '#7dd3fc',
+    TRAJECTORY:   '#fb923c',
+
+    /* 数据分析 */
+    DATASET:      '#22d3ee',
+    METRIC:       '#a3e635',
+    CHART:        '#f9a8d4',
+
+    /* 文本处理 */
+    CHUNK:        '#bef264',
+    TOKEN:        '#fda4af',
+    EMBEDDING:    '#c084fc',
+    KEYWORD:      '#fbbf24',
+    SUMMARY:      '#67e8f9',
+
+    /* 音频处理 */
+    AUDIO:        '#f0abfc',
+    SPECTRUM:     '#7dd3fc',
+    TRANSCRIPT:   '#a3e635',
+
+    /* 机器学习 */
+    FEATURE:      '#5eead4',
+    MLMODEL:      '#a78bfa',
+    PREDICTION:   '#f472b6'
   };
 
+  /* 类型分组（用于下拉框） */
+  const TYPE_GROUPS = [
+    { label: '视觉',     types: ['MODEL','CLIP','VAE','CONDITIONING','LATENT','IMAGE','MASK','VIDEO'] },
+    { label: 'Agent',    types: ['PROMPT','TEXT','MEMORY','TOOL','AGENT'] },
+    { label: '量化',     types: ['DATA','INDICATOR','SIGNAL','ORDER','STATUS','REPORT','PORTFOLIO'] },
+    { label: '程序',     types: ['CODE','AST','DIFF','TEST'] },
+    { label: '数学',     types: ['NUMBER','VECTOR','MATRIX','EXPR','RESULT'] },
+    { label: '仿真',     types: ['PARAM','BOUNDARY','MESH','STATE','TRAJECTORY'] },
+    { label: '数据',     types: ['DATASET','METRIC','CHART'] },
+    { label: '文本',     types: ['CHUNK','TOKEN','EMBEDDING','KEYWORD','SUMMARY'] },
+    { label: '音频',     types: ['AUDIO','SPECTRUM','TRANSCRIPT'] },
+    { label: '机器学习', types: ['FEATURE','MLMODEL','PREDICTION'] }
+  ];
+
   /* ============================================================
-     分类定义
+     应用场景定义（10 个）
      ============================================================ */
 
-  const CATEGORIES = [
-    { id: 'image', label: '图像生成', color: '#a78bfa' },
-    { id: 'video', label: '视频生成', color: '#fb923c' },
-    { id: 'agent', label: 'Agent 搭建', color: '#38bdf8' },
-    { id: 'quant', label: '量化交易', color: '#34d399' }
+  const SCENES = [
+    { id: 'vision', label: '视觉生成',   color: '#a78bfa' },
+    { id: 'agent',  label: 'Agent 搭建', color: '#38bdf8' },
+    { id: 'quant',  label: '量化交易',   color: '#34d399' },
+    { id: 'code',   label: '程序编辑',   color: '#86efac' },
+    { id: 'math',   label: '数学计算',   color: '#93c5fd' },
+    { id: 'sim',    label: '仿真模拟',   color: '#fcd34d' },
+    { id: 'data',   label: '数据分析',   color: '#22d3ee' },
+    { id: 'text',   label: '文本处理',   color: '#bef264' },
+    { id: 'audio',  label: '音频处理',   color: '#f0abfc' },
+    { id: 'ml',     label: '机器学习',   color: '#c084fc' }
   ];
 
   /* ============================================================
@@ -435,9 +712,9 @@
 
   const NODE_DEFS = {
 
-    /* ---------- 图像生成 ---------- */
+    /* ================= 视觉生成（图像 + 视频 合并） ================= */
     checkpoint: {
-      title: 'Load Checkpoint', category: 'image', accent: '#a78bfa',
+      title: 'Load Checkpoint', scene: 'vision', accent: '#a78bfa',
       inputs: [],
       outputs: [
         { name: 'MODEL', type: 'MODEL' },
@@ -446,17 +723,17 @@
       ]
     },
     clipEncode: {
-      title: 'CLIP Text Encode', category: 'image', accent: '#fbbf24',
+      title: 'CLIP Text Encode', scene: 'vision', accent: '#fbbf24',
       inputs:  [{ name: 'clip', type: 'CLIP' }],
       outputs: [{ name: 'CONDITIONING', type: 'CONDITIONING' }]
     },
     emptyLatent: {
-      title: 'Empty Latent Image', category: 'image', accent: '#e879f9',
+      title: 'Empty Latent Image', scene: 'vision', accent: '#e879f9',
       inputs:  [],
       outputs: [{ name: 'LATENT', type: 'LATENT' }]
     },
     ksampler: {
-      title: 'KSampler', category: 'image', accent: '#38bdf8',
+      title: 'KSampler', scene: 'vision', accent: '#38bdf8',
       inputs: [
         { name: 'model',        type: 'MODEL'        },
         { name: 'positive',     type: 'CONDITIONING' },
@@ -466,7 +743,7 @@
       outputs: [{ name: 'LATENT', type: 'LATENT' }]
     },
     vaeDecode: {
-      title: 'VAE Decode', category: 'image', accent: '#f472b6',
+      title: 'VAE Decode', scene: 'vision', accent: '#f472b6',
       inputs: [
         { name: 'samples', type: 'LATENT' },
         { name: 'vae',     type: 'VAE'    }
@@ -474,33 +751,17 @@
       outputs: [{ name: 'IMAGE', type: 'IMAGE' }]
     },
     saveImage: {
-      title: 'Save Image', category: 'image', accent: '#34d399',
+      title: 'Save Image', scene: 'vision', accent: '#34d399',
       inputs:  [{ name: 'images', type: 'IMAGE' }],
       outputs: []
     },
-
-    /* ---------- 视频生成 ---------- */
-    videoModel: {
-      title: 'Load Video Model', category: 'video', accent: '#fb923c',
-      inputs: [],
-      outputs: [
-        { name: 'MODEL', type: 'MODEL' },
-        { name: 'CLIP',  type: 'CLIP'  },
-        { name: 'VAE',   type: 'VAE'   }
-      ]
-    },
-    videoPrompt: {
-      title: 'Video Prompt', category: 'video', accent: '#fb923c',
-      inputs:  [{ name: 'clip', type: 'CLIP' }],
-      outputs: [{ name: 'CONDITIONING', type: 'CONDITIONING' }]
-    },
-    emptyLatentVideo: {
-      title: 'Empty Latent Video', category: 'video', accent: '#fb923c',
+    videoLatent: {
+      title: 'Empty Latent Video', scene: 'vision', accent: '#fb923c',
       inputs:  [],
       outputs: [{ name: 'LATENT', type: 'LATENT' }]
     },
     videoSampler: {
-      title: 'Video Sampler', category: 'video', accent: '#fb923c',
+      title: 'Video Sampler', scene: 'vision', accent: '#fb923c',
       inputs: [
         { name: 'model',    type: 'MODEL'        },
         { name: 'positive', type: 'CONDITIONING' },
@@ -510,7 +771,7 @@
       outputs: [{ name: 'LATENT', type: 'LATENT' }]
     },
     videoDecode: {
-      title: 'Video Decode', category: 'video', accent: '#fb923c',
+      title: 'Video Decode', scene: 'vision', accent: '#fb923c',
       inputs: [
         { name: 'samples', type: 'LATENT' },
         { name: 'vae',     type: 'VAE'    }
@@ -518,19 +779,19 @@
       outputs: [{ name: 'VIDEO', type: 'VIDEO' }]
     },
     saveVideo: {
-      title: 'Save Video', category: 'video', accent: '#fb923c',
+      title: 'Save Video', scene: 'vision', accent: '#fb923c',
       inputs:  [{ name: 'video', type: 'VIDEO' }],
       outputs: []
     },
 
-    /* ---------- Agent 搭建 ---------- */
+    /* ================= Agent 搭建 ================= */
     systemPrompt: {
-      title: 'System Prompt', category: 'agent', accent: '#60a5fa',
+      title: 'System Prompt', scene: 'agent', accent: '#60a5fa',
       inputs:  [],
       outputs: [{ name: 'PROMPT', type: 'PROMPT' }]
     },
     llm: {
-      title: 'LLM', category: 'agent', accent: '#a3e635',
+      title: 'LLM', scene: 'agent', accent: '#a3e635',
       inputs: [
         { name: 'system', type: 'PROMPT' },
         { name: 'memory', type: 'MEMORY' }
@@ -538,17 +799,17 @@
       outputs: [{ name: 'TEXT', type: 'TEXT' }]
     },
     memory: {
-      title: 'Memory', category: 'agent', accent: '#f59e0b',
+      title: 'Memory', scene: 'agent', accent: '#f59e0b',
       inputs:  [{ name: 'input', type: 'TEXT' }],
       outputs: [{ name: 'MEMORY', type: 'MEMORY' }]
     },
     tool: {
-      title: 'Tool', category: 'agent', accent: '#c084fc',
+      title: 'Tool', scene: 'agent', accent: '#c084fc',
       inputs:  [{ name: 'input', type: 'TEXT' }],
       outputs: [{ name: 'TOOL', type: 'TOOL' }]
     },
     agentCore: {
-      title: 'Agent Core', category: 'agent', accent: '#22d3ee',
+      title: 'Agent Core', scene: 'agent', accent: '#22d3ee',
       inputs: [
         { name: 'llm',    type: 'TEXT'   },
         { name: 'tool',   type: 'TOOL'   },
@@ -557,44 +818,44 @@
       outputs: [{ name: 'AGENT', type: 'AGENT' }]
     },
     router: {
-      title: 'Router', category: 'agent', accent: '#22d3ee',
+      title: 'Router', scene: 'agent', accent: '#22d3ee',
       inputs:  [{ name: 'agent', type: 'AGENT' }],
       outputs: [{ name: 'TEXT', type: 'TEXT' }]
     },
     agentOutput: {
-      title: 'Output', category: 'agent', accent: '#94a3b8',
+      title: 'Output', scene: 'agent', accent: '#94a3b8',
       inputs:  [{ name: 'text', type: 'TEXT' }],
       outputs: []
     },
 
-    /* ---------- 量化交易 ---------- */
+    /* ================= 量化交易 ================= */
     marketData: {
-      title: 'Market Data', category: 'quant', accent: '#2dd4bf',
+      title: 'Market Data', scene: 'quant', accent: '#2dd4bf',
       inputs:  [],
       outputs: [{ name: 'DATA', type: 'DATA' }]
     },
     indicator: {
-      title: 'Indicator', category: 'quant', accent: '#818cf8',
+      title: 'Indicator', scene: 'quant', accent: '#818cf8',
       inputs:  [{ name: 'data', type: 'DATA' }],
       outputs: [{ name: 'INDICATOR', type: 'INDICATOR' }]
     },
     signal: {
-      title: 'Signal', category: 'quant', accent: '#f472b6',
+      title: 'Signal', scene: 'quant', accent: '#f472b6',
       inputs:  [{ name: 'indicator', type: 'INDICATOR' }],
       outputs: [{ name: 'SIGNAL', type: 'SIGNAL' }]
     },
     riskControl: {
-      title: 'Risk Control', category: 'quant', accent: '#facc15',
+      title: 'Risk Control', scene: 'quant', accent: '#facc15',
       inputs:  [{ name: 'signal', type: 'SIGNAL' }],
       outputs: [{ name: 'ORDER', type: 'ORDER' }]
     },
     orderExecution: {
-      title: 'Order Execution', category: 'quant', accent: '#94a3b8',
+      title: 'Order Execution', scene: 'quant', accent: '#94a3b8',
       inputs:  [{ name: 'order', type: 'ORDER' }],
       outputs: [{ name: 'STATUS', type: 'STATUS' }]
     },
     backtest: {
-      title: 'Backtest', category: 'quant', accent: '#fb7185',
+      title: 'Backtest', scene: 'quant', accent: '#fb7185',
       inputs: [
         { name: 'signal', type: 'SIGNAL' },
         { name: 'data',   type: 'DATA'   }
@@ -602,25 +863,369 @@
       outputs: [{ name: 'REPORT', type: 'REPORT' }]
     },
     portfolio: {
-      title: 'Portfolio', category: 'quant', accent: '#4ade80',
+      title: 'Portfolio', scene: 'quant', accent: '#4ade80',
       inputs:  [{ name: 'status', type: 'STATUS' }],
       outputs: [{ name: 'PORTFOLIO', type: 'PORTFOLIO' }]
+    },
+
+    /* ================= 程序编辑 ================= */
+    requirement: {
+      title: '需求描述', scene: 'code', accent: '#86efac',
+      inputs:  [],
+      outputs: [{ name: 'PROMPT', type: 'PROMPT' }]
+    },
+    codeGen: {
+      title: '代码生成模型', scene: 'code', accent: '#4ade80',
+      inputs:  [{ name: 'prompt', type: 'PROMPT' }],
+      outputs: [{ name: 'CODE', type: 'CODE' }]
+    },
+    codeParser: {
+      title: '语法解析', scene: 'code', accent: '#c4b5fd',
+      inputs:  [{ name: 'code', type: 'CODE' }],
+      outputs: [{ name: 'AST', type: 'AST' }]
+    },
+    codeAnalyzer: {
+      title: '代码分析', scene: 'code', accent: '#fb7185',
+      inputs:  [{ name: 'ast', type: 'AST' }],
+      outputs: [{ name: 'REPORT', type: 'REPORT' }]
+    },
+    codeFormatter: {
+      title: '代码格式化', scene: 'code', accent: '#67e8f9',
+      inputs:  [{ name: 'code', type: 'CODE' }],
+      outputs: [{ name: 'CODE', type: 'CODE' }]
+    },
+    testRunner: {
+      title: '测试运行', scene: 'code', accent: '#fde047',
+      inputs:  [{ name: 'code', type: 'CODE' }],
+      outputs: [{ name: 'TEST', type: 'TEST' }]
+    },
+    diffGenerator: {
+      title: '补丁生成', scene: 'code', accent: '#fdba74',
+      inputs:  [{ name: 'code', type: 'CODE' }],
+      outputs: [{ name: 'DIFF', type: 'DIFF' }]
+    },
+    gitCommit: {
+      title: '提交变更', scene: 'code', accent: '#94a3b8',
+      inputs:  [{ name: 'diff', type: 'DIFF' }],
+      outputs: [{ name: 'STATUS', type: 'STATUS' }]
+    },
+    codeOutput: {
+      title: '结果输出', scene: 'code', accent: '#94a3b8',
+      inputs:  [{ name: 'report', type: 'REPORT' }],
+      outputs: []
+    },
+
+    /* ================= 数学计算 ================= */
+    numberInput: {
+      title: '数值', scene: 'math', accent: '#93c5fd',
+      inputs:  [],
+      outputs: [{ name: 'NUMBER', type: 'NUMBER' }]
+    },
+    exprInput: {
+      title: '表达式', scene: 'math', accent: '#fca5a5',
+      inputs:  [],
+      outputs: [{ name: 'EXPR', type: 'EXPR' }]
+    },
+    vectorInput: {
+      title: '向量', scene: 'math', accent: '#f0abfc',
+      inputs:  [],
+      outputs: [{ name: 'VECTOR', type: 'VECTOR' }]
+    },
+    matrixInput: {
+      title: '矩阵', scene: 'math', accent: '#5eead4',
+      inputs:  [],
+      outputs: [{ name: 'MATRIX', type: 'MATRIX' }]
+    },
+    addOp: {
+      title: '加法', scene: 'math', accent: '#60a5fa',
+      inputs:  [{ name: 'a', type: 'NUMBER' }, { name: 'b', type: 'NUMBER' }],
+      outputs: [{ name: 'sum', type: 'NUMBER' }]
+    },
+    mulOp: {
+      title: '乘法', scene: 'math', accent: '#60a5fa',
+      inputs:  [{ name: 'a', type: 'NUMBER' }, { name: 'b', type: 'NUMBER' }],
+      outputs: [{ name: 'product', type: 'NUMBER' }]
+    },
+    matrixMul: {
+      title: '矩阵乘法', scene: 'math', accent: '#5eead4',
+      inputs:  [{ name: 'a', type: 'MATRIX' }, { name: 'b', type: 'MATRIX' }],
+      outputs: [{ name: 'result', type: 'MATRIX' }]
+    },
+    vectorDot: {
+      title: '向量点积', scene: 'math', accent: '#f0abfc',
+      inputs:  [{ name: 'a', type: 'VECTOR' }, { name: 'b', type: 'VECTOR' }],
+      outputs: [{ name: 'result', type: 'NUMBER' }]
+    },
+    derivative: {
+      title: '求导', scene: 'math', accent: '#fca5a5',
+      inputs:  [{ name: 'expr', type: 'EXPR' }],
+      outputs: [{ name: 'EXPR', type: 'EXPR' }]
+    },
+    integral: {
+      title: '积分', scene: 'math', accent: '#fca5a5',
+      inputs:  [{ name: 'expr', type: 'EXPR' }],
+      outputs: [{ name: 'EXPR', type: 'EXPR' }]
+    },
+    equationSolve: {
+      title: '方程求解', scene: 'math', accent: '#bef264',
+      inputs:  [{ name: 'expr', type: 'EXPR' }],
+      outputs: [{ name: 'RESULT', type: 'RESULT' }]
+    },
+    plot: {
+      title: '函数绘图', scene: 'math', accent: '#fb7185',
+      inputs:  [{ name: 'expr', type: 'EXPR' }],
+      outputs: [{ name: 'IMAGE', type: 'IMAGE' }]
+    },
+    mathOutput: {
+      title: '结果输出', scene: 'math', accent: '#94a3b8',
+      inputs:  [{ name: 'result', type: 'RESULT' }],
+      outputs: []
+    },
+
+    /* ================= 仿真模拟 ================= */
+    simConfig: {
+      title: '仿真参数配置', scene: 'sim', accent: '#fcd34d',
+      inputs:  [],
+      outputs: [{ name: 'PARAM', type: 'PARAM' }]
+    },
+    boundaryCond: {
+      title: '边界条件', scene: 'sim', accent: '#f9a8d4',
+      inputs:  [],
+      outputs: [{ name: 'BOUNDARY', type: 'BOUNDARY' }]
+    },
+    meshGen: {
+      title: '网格生成', scene: 'sim', accent: '#ddd6fe',
+      inputs:  [{ name: 'param', type: 'PARAM' }],
+      outputs: [{ name: 'MESH', type: 'MESH' }]
+    },
+    solver: {
+      title: '数值求解器', scene: 'sim', accent: '#7dd3fc',
+      inputs: [
+        { name: 'mesh',     type: 'MESH'     },
+        { name: 'param',    type: 'PARAM'    },
+        { name: 'boundary', type: 'BOUNDARY' }
+      ],
+      outputs: [{ name: 'STATE', type: 'STATE' }]
+    },
+    stepper: {
+      title: '时间步进', scene: 'sim', accent: '#7dd3fc',
+      inputs:  [{ name: 'state', type: 'STATE' }],
+      outputs: [{ name: 'TRAJECTORY', type: 'TRAJECTORY' }]
+    },
+    fieldViz: {
+      title: '场可视化', scene: 'sim', accent: '#fb7185',
+      inputs:  [{ name: 'state', type: 'STATE' }],
+      outputs: [{ name: 'IMAGE', type: 'IMAGE' }]
+    },
+    trajAnalysis: {
+      title: '轨迹分析', scene: 'sim', accent: '#fb923c',
+      inputs:  [{ name: 'trajectory', type: 'TRAJECTORY' }],
+      outputs: [{ name: 'REPORT', type: 'REPORT' }]
+    },
+    simExport: {
+      title: '结果导出', scene: 'sim', accent: '#94a3b8',
+      inputs:  [{ name: 'report', type: 'REPORT' }],
+      outputs: []
+    },
+
+    /* ================= 数据分析 ================= */
+    datasetLoad: {
+      title: '数据源', scene: 'data', accent: '#22d3ee',
+      inputs:  [],
+      outputs: [{ name: 'DATASET', type: 'DATASET' }]
+    },
+    dataClean: {
+      title: '数据清洗', scene: 'data', accent: '#67e8f9',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'DATASET', type: 'DATASET' }]
+    },
+    featureBuild: {
+      title: '特征工程', scene: 'data', accent: '#5eead4',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'DATASET', type: 'DATASET' }]
+    },
+    aggregate: {
+      title: '聚合统计', scene: 'data', accent: '#a3e635',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'METRIC', type: 'METRIC' }]
+    },
+    correlation: {
+      title: '相关性分析', scene: 'data', accent: '#a3e635',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'METRIC', type: 'METRIC' }]
+    },
+    chartPlot: {
+      title: '图表绘制', scene: 'data', accent: '#f9a8d4',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'CHART', type: 'CHART' }]
+    },
+    reportGen: {
+      title: '报告生成', scene: 'data', accent: '#fb7185',
+      inputs:  [{ name: 'metric', type: 'METRIC' }],
+      outputs: [{ name: 'REPORT', type: 'REPORT' }]
+    },
+    dataExport: {
+      title: '导出结果', scene: 'data', accent: '#94a3b8',
+      inputs:  [{ name: 'report', type: 'REPORT' }],
+      outputs: []
+    },
+
+    /* ================= 文本处理 ================= */
+    docLoader: {
+      title: '文档加载', scene: 'text', accent: '#bef264',
+      inputs:  [],
+      outputs: [{ name: 'TEXT', type: 'TEXT' }]
+    },
+    textSplitter: {
+      title: '文本切分', scene: 'text', accent: '#a3e635',
+      inputs:  [{ name: 'text', type: 'TEXT' }],
+      outputs: [{ name: 'CHUNK', type: 'CHUNK' }]
+    },
+    tokenizer: {
+      title: '分词', scene: 'text', accent: '#fda4af',
+      inputs:  [{ name: 'chunk', type: 'CHUNK' }],
+      outputs: [{ name: 'TOKEN', type: 'TOKEN' }]
+    },
+    embedder: {
+      title: '文本向量化', scene: 'text', accent: '#c084fc',
+      inputs:  [{ name: 'chunk', type: 'CHUNK' }],
+      outputs: [{ name: 'EMBEDDING', type: 'EMBEDDING' }]
+    },
+    keywordExtract: {
+      title: '关键词提取', scene: 'text', accent: '#fbbf24',
+      inputs:  [{ name: 'chunk', type: 'CHUNK' }],
+      outputs: [{ name: 'KEYWORD', type: 'KEYWORD' }]
+    },
+    summarizer: {
+      title: '摘要生成', scene: 'text', accent: '#67e8f9',
+      inputs:  [{ name: 'chunk', type: 'CHUNK' }],
+      outputs: [{ name: 'SUMMARY', type: 'SUMMARY' }]
+    },
+    sentiment: {
+      title: '情感分析', scene: 'text', accent: '#fb7185',
+      inputs:  [{ name: 'chunk', type: 'CHUNK' }],
+      outputs: [{ name: 'METRIC', type: 'METRIC' }]
+    },
+    textOutput: {
+      title: '文本输出', scene: 'text', accent: '#94a3b8',
+      inputs:  [{ name: 'summary', type: 'SUMMARY' }],
+      outputs: []
+    },
+
+    /* ================= 音频处理 ================= */
+    audioLoader: {
+      title: '音频加载', scene: 'audio', accent: '#f0abfc',
+      inputs:  [],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    noiseReduce: {
+      title: '降噪', scene: 'audio', accent: '#e879f9',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    audioTrim: {
+      title: '音频裁剪', scene: 'audio', accent: '#e879f9',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    audioNorm: {
+      title: '音量归一化', scene: 'audio', accent: '#e879f9',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    audioMix: {
+      title: '音频混合', scene: 'audio', accent: '#f472b6',
+      inputs:  [{ name: 'a', type: 'AUDIO' }, { name: 'b', type: 'AUDIO' }],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    asr: {
+      title: '语音识别', scene: 'audio', accent: '#a3e635',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: [{ name: 'TRANSCRIPT', type: 'TRANSCRIPT' }]
+    },
+    tts: {
+      title: '语音合成', scene: 'audio', accent: '#60a5fa',
+      inputs:  [{ name: 'text', type: 'TEXT' }],
+      outputs: [{ name: 'AUDIO', type: 'AUDIO' }]
+    },
+    spectrum: {
+      title: '频谱分析', scene: 'audio', accent: '#7dd3fc',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: [{ name: 'SPECTRUM', type: 'SPECTRUM' }]
+    },
+    transcriptOut: {
+      title: '字幕输出', scene: 'audio', accent: '#94a3b8',
+      inputs:  [{ name: 'transcript', type: 'TRANSCRIPT' }],
+      outputs: []
+    },
+    audioSave: {
+      title: '音频输出', scene: 'audio', accent: '#94a3b8',
+      inputs:  [{ name: 'audio', type: 'AUDIO' }],
+      outputs: []
+    },
+
+    /* ================= 机器学习 ================= */
+    mlDataset: {
+      title: '数据集加载', scene: 'ml', accent: '#5eead4',
+      inputs:  [],
+      outputs: [{ name: 'DATASET', type: 'DATASET' }]
+    },
+    mlPreprocess: {
+      title: '数据预处理', scene: 'ml', accent: '#67e8f9',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'DATASET', type: 'DATASET' }]
+    },
+    mlFeature: {
+      title: '特征提取', scene: 'ml', accent: '#5eead4',
+      inputs:  [{ name: 'data', type: 'DATASET' }],
+      outputs: [{ name: 'FEATURE', type: 'FEATURE' }]
+    },
+    mlTrain: {
+      title: '模型训练', scene: 'ml', accent: '#a78bfa',
+      inputs:  [{ name: 'feature', type: 'FEATURE' }],
+      outputs: [{ name: 'MLMODEL', type: 'MLMODEL' }]
+    },
+    mlEval: {
+      title: '模型评估', scene: 'ml', accent: '#fb7185',
+      inputs:  [{ name: 'model', type: 'MLMODEL' }],
+      outputs: [{ name: 'METRIC', type: 'METRIC' }]
+    },
+    mlInfer: {
+      title: '模型推理', scene: 'ml', accent: '#f472b6',
+      inputs:  [{ name: 'model', type: 'MLMODEL' }],
+      outputs: [{ name: 'PREDICTION', type: 'PREDICTION' }]
+    },
+    mlSave: {
+      title: '模型导出', scene: 'ml', accent: '#94a3b8',
+      inputs:  [{ name: 'model', type: 'MLMODEL' }],
+      outputs: []
+    },
+    mlOutput: {
+      title: '预测输出', scene: 'ml', accent: '#94a3b8',
+      inputs:  [{ name: 'prediction', type: 'PREDICTION' }],
+      outputs: []
     }
   };
+
+  /* 自定义节点强调色池 */
+  const CUSTOM_ACCENTS = ['#4a9eff', '#a78bfa', '#34d399', '#fb923c', '#f472b6', '#22d3ee', '#fbbf24', '#c084fc'];
+  let customAccentIdx = 0;
 
   /* ============================================================
      状态
      ============================================================ */
 
-  let nodes = [];        // { id, type, x, y, title }
+  let nodes = [];        // { id, type, def, x, y, title }
   let links = [];        // { id, from:{nodeId,kind,index}, to:{...}, type }
   let view  = { x: 0, y: 0, k: 1 };
   let nextId = 1;
 
   let selectedId = null;
-  let dragging   = null;  // { id, dx, dy }
-  let panning    = null;  // { sx, sy, ox, oy }
-  let linking    = null;  // { from:{...}, type, cursor:{x,y} }
+  let dragging   = null;
+  let panning    = null;
+  let linking    = null;
+
+  let currentScene = 'vision';
 
   /* ============================================================
      DOM
@@ -630,7 +1235,8 @@
   const nodesLayer = document.getElementById('nodesLayer');
   const edgesSvg   = document.getElementById('edges');
   const paletteEl  = document.getElementById('palette');
-  const exampleSel = document.getElementById('exampleSelect');
+  const sceneSel   = document.getElementById('sceneSelect');
+  const modalBackdrop = document.getElementById('modalBackdrop');
 
   /* ============================================================
      工具函数
@@ -656,7 +1262,6 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
-  /** 端口中心点（屏幕坐标，相对于画布左上角） */
   function portCenter(desc) {
     const el = getPortEl(desc.nodeId, desc.kind, desc.index);
     if (!el) return null;
@@ -735,7 +1340,7 @@
     const bh = Math.max(maxY - minY, 1);
 
     let k = Math.min((cw - pad * 2) / bw, (ch - pad * 2) / bh, 1.5);
-    k = Math.max(0.3, Math.min(k, 1.6));
+    k = Math.max(0.28, Math.min(k, 1.6));
 
     view.k = k;
     view.x = (cw - bw * k) / 2 - minX * k;
@@ -777,7 +1382,6 @@
     el.style.left = node.x + 'px';
     el.style.top  = node.y + 'px';
 
-    // 头部
     const head = document.createElement('div');
     head.className = 'node-head';
 
@@ -792,17 +1396,16 @@
 
     head.append(dot, title);
 
-    // 主体
     const body = document.createElement('div');
     body.className = 'node-body';
 
     const colIn = document.createElement('div');
     colIn.className = 'col col-in';
-    def.inputs.forEach((p, i) => colIn.appendChild(makePortRow(node.id, 'in', i, p)));
+    (def.inputs || []).forEach((p, i) => colIn.appendChild(makePortRow(node.id, 'in', i, p)));
 
     const colOut = document.createElement('div');
     colOut.className = 'col col-out';
-    def.outputs.forEach((p, i) => colOut.appendChild(makePortRow(node.id, 'out', i, p)));
+    (def.outputs || []).forEach((p, i) => colOut.appendChild(makePortRow(node.id, 'out', i, p)));
 
     body.append(colIn, colOut);
     el.append(head, body);
@@ -810,13 +1413,14 @@
     return el;
   }
 
-  function addNode(typeKey, x, y, titleOverride) {
-    const def = NODE_DEFS[typeKey];
+  function addNode(typeKey, x, y, titleOverride, customDef) {
+    const def = customDef || NODE_DEFS[typeKey];
     if (!def) return null;
 
     const node = {
       id: nextId++,
       type: typeKey,
+      def: def,
       x: Math.round(x),
       y: Math.round(y),
       title: titleOverride || def.title
@@ -868,7 +1472,6 @@
       );
     }
 
-    // 正在拖拽的临时连线
     if (linking && linking.cursor) {
       const a = portCenter(linking.from);
       if (a) {
@@ -928,7 +1531,6 @@
       return;
     }
 
-    // 一个输入端口只允许一条连线
     links = links.filter(l => !(l.to.nodeId === to.nodeId && l.to.index === to.index));
 
     links.push({
@@ -943,15 +1545,25 @@
   function linkPorts(fromId, fromIdx, toId, toIdx) {
     const n = getNode(fromId);
     if (!n) return;
-    const def = NODE_DEFS[n.type];
-    const port = def.outputs[fromIdx];
-    if (!port) return;
+    const outPort = n.def.outputs[fromIdx];
+    if (!outPort) return;
+
+    const tn = getNode(toId);
+    if (!tn) return;
+    const inPort = tn.def.inputs[toIdx];
+    if (!inPort) return;
+
+    if (inPort.type !== outPort.type) {
+      console.warn('[linkPorts] 类型不匹配，已跳过', fromId, fromIdx, '->', toId, toIdx,
+                   outPort.type, '!==', inPort.type);
+      return;
+    }
 
     links.push({
       id: nextId++,
       from: { nodeId: fromId, kind: 'out', index: fromIdx },
       to:   { nodeId: toId,   kind: 'in',  index: toIdx },
-      type: port.type
+      type: outPort.type
     });
   }
 
@@ -962,7 +1574,6 @@
   function onPointerDown(e) {
     if (e.button !== 0) return;
 
-    // 1) 端口 → 开始连线
     const portEl = e.target.closest('.port');
     if (portEl) {
       e.preventDefault();
@@ -978,7 +1589,6 @@
       return;
     }
 
-    // 2) 节点 → 拖动
     const nEl = e.target.closest('.node');
     if (nEl) {
       const id = Number(nEl.dataset.id);
@@ -993,7 +1603,6 @@
       return;
     }
 
-    // 3) 空白 → 平移画布
     setSelected(null);
     panning = {
       sx: e.clientX,
@@ -1005,7 +1614,6 @@
   }
 
   function onPointerMove(e) {
-    // 拖动节点
     if (dragging) {
       const node = getNode(dragging.id);
       if (!node) { dragging = null; return; }
@@ -1023,7 +1631,6 @@
       return;
     }
 
-    // 平移画布
     if (panning) {
       view.x = panning.ox + (e.clientX - panning.sx);
       view.y = panning.oy + (e.clientY - panning.sy);
@@ -1031,7 +1638,6 @@
       return;
     }
 
-    // 拖拽连线
     if (linking) {
       linking.cursor = cursorToCanvas(e);
       drawEdges();
@@ -1072,7 +1678,6 @@
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
 
-  // 滚轮缩放
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
 
@@ -1084,7 +1689,6 @@
     const nextK = Math.max(0.28, Math.min(2.6, view.k * factor));
     if (nextK === view.k) return;
 
-    // 保持鼠标所指的世界坐标不变
     view.x = mx - (mx - view.x) * (nextK / view.k);
     view.y = my - (my - view.y) * (nextK / view.k);
     view.k = nextK;
@@ -1092,111 +1696,276 @@
     applyView();
   }, { passive: false });
 
-  // 键盘
   window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (modalBackdrop.classList.contains('show')) {
+        closeModal();
+        e.preventDefault();
+        return;
+      }
+      if (linking) {
+        linking = null;
+        clearCompatible();
+        canvas.style.cursor = '';
+        drawEdges();
+        e.preventDefault();
+        return;
+      }
+    }
+
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (selectedId !== null) {
         deleteNode(selectedId);
         e.preventDefault();
       }
     }
-    if (e.key === 'Escape' && linking) {
-      linking = null;
-      clearCompatible();
-      canvas.style.cursor = '';
-      drawEdges();
-    }
   });
 
   /* ============================================================
-     侧边栏节点库（按分类分组）
+     侧边栏节点库
      ============================================================ */
+
+  function makeGroup(label, color, buildItems) {
+    const group = document.createElement('div');
+    group.className = 'pal-group';
+
+    const title = document.createElement('button');
+    title.className = 'pal-group-title';
+    title.type = 'button';
+
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow';
+    arrow.textContent = '▾';
+
+    const cdot = document.createElement('span');
+    cdot.className = 'dot';
+    cdot.style.background = color;
+    cdot.style.boxShadow = '0 0 8px ' + color + '80';
+
+    const clabel = document.createElement('span');
+    clabel.textContent = label;
+
+    title.append(arrow, cdot, clabel);
+
+    const items = document.createElement('div');
+    items.className = 'pal-group-items';
+    buildItems(items);
+
+    title.addEventListener('click', function () {
+      group.classList.toggle('collapsed');
+    });
+
+    group.append(title, items);
+    return group;
+  }
+
+  function makePalNodeButton(key) {
+    const def = NODE_DEFS[key];
+
+    const btn = document.createElement('button');
+    btn.className = 'pal-btn';
+    btn.type = 'button';
+
+    const bdot = document.createElement('span');
+    bdot.className = 'dot';
+    bdot.style.background = def.accent;
+    bdot.style.boxShadow = '0 0 9px ' + def.accent + '70';
+
+    const blabel = document.createElement('span');
+    blabel.textContent = def.title;
+
+    btn.append(bdot, blabel);
+
+    btn.addEventListener('click', function () {
+      const cx = (canvas.clientWidth  / 2 - view.x) / view.k;
+      const cy = (canvas.clientHeight / 2 - view.y) / view.k;
+
+      const jitterX = (Math.random() - 0.5) * 60;
+      const jitterY = (Math.random() - 0.5) * 60;
+
+      const node = addNode(key, cx - 92 + jitterX, cy - 40 + jitterY);
+      if (node) {
+        setSelected(node.id);
+        drawEdges();
+      }
+    });
+
+    return btn;
+  }
 
   function renderPalette() {
     paletteEl.innerHTML = '';
 
-    CATEGORIES.forEach(function (cat) {
-      const group = document.createElement('div');
-      group.className = 'pal-group';
+    const scene = SCENES.find(s => s.id === currentScene);
 
-      const title = document.createElement('button');
-      title.className = 'pal-group-title';
-      title.type = 'button';
+    /* --- 场景节点分组 --- */
+    const sceneKeys = Object.keys(NODE_DEFS).filter(k => NODE_DEFS[k].scene === currentScene);
+    paletteEl.appendChild(
+      makeGroup(scene ? scene.label : '场景节点', scene ? scene.color : '#8b97a9', function (items) {
+        sceneKeys.forEach(k => items.appendChild(makePalNodeButton(k)));
+      })
+    );
 
-      const arrow = document.createElement('span');
-      arrow.className = 'arrow';
-      arrow.textContent = '▾';
+    /* --- 通用节点分组 --- */
+    paletteEl.appendChild(
+      makeGroup('通用节点', '#8b97a9', function (items) {
+        const btn = document.createElement('button');
+        btn.className = 'pal-btn special';
+        btn.type = 'button';
 
-      const cdot = document.createElement('span');
-      cdot.className = 'dot';
-      cdot.style.background = cat.color;
-      cdot.style.boxShadow = '0 0 8px ' + cat.color + '80';
+        const plus = document.createElement('span');
+        plus.className = 'plus';
+        plus.textContent = '+';
 
-      const clabel = document.createElement('span');
-      clabel.textContent = cat.label;
+        const label = document.createElement('span');
+        label.textContent = '自定义节点…';
 
-      title.append(arrow, cdot, clabel);
+        btn.append(plus, label);
+        btn.addEventListener('click', openCustomDialog);
 
-      const items = document.createElement('div');
-      items.className = 'pal-group-items';
+        items.appendChild(btn);
+      })
+    );
+  }
 
-      Object.keys(NODE_DEFS)
-        .filter(k => NODE_DEFS[k].category === cat.id)
-        .forEach(function (key) {
-          const def = NODE_DEFS[key];
+  /* ============================================================
+     自定义节点弹窗
+     ============================================================ */
 
-          const btn = document.createElement('button');
-          btn.className = 'pal-btn';
-          btn.type = 'button';
+  function buildTypeSelect() {
+    const select = document.createElement('select');
+    select.className = 'port-type-select';
 
-          const bdot = document.createElement('span');
-          bdot.className = 'dot';
-          bdot.style.background = def.accent;
-          bdot.style.boxShadow = '0 0 9px ' + def.accent + '70';
+    TYPE_GROUPS.forEach(function (g) {
+      const og = document.createElement('optgroup');
+      og.label = g.label;
 
-          const blabel = document.createElement('span');
-          blabel.textContent = def.title;
-
-          btn.append(bdot, blabel);
-
-          btn.addEventListener('click', function () {
-            const cx = (canvas.clientWidth  / 2 - view.x) / view.k;
-            const cy = (canvas.clientHeight / 2 - view.y) / view.k;
-
-            const jitterX = (Math.random() - 0.5) * 60;
-            const jitterY = (Math.random() - 0.5) * 60;
-
-            const node = addNode(key, cx - 92 + jitterX, cy - 40 + jitterY);
-            if (node) {
-              setSelected(node.id);
-              drawEdges();
-            }
-          });
-
-          items.appendChild(btn);
-        });
-
-      title.addEventListener('click', function () {
-        group.classList.toggle('collapsed');
+      g.types.forEach(function (t) {
+        const o = document.createElement('option');
+        o.value = t;
+        o.textContent = t;
+        og.appendChild(o);
       });
 
-      group.append(title, items);
-      paletteEl.appendChild(group);
+      select.appendChild(og);
     });
+
+    return select;
   }
+
+  function makePortEditorRow(kind) {
+    const row = document.createElement('div');
+    row.className = 'port-row-editor';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'port-name-input';
+    nameInput.placeholder = kind === 'in' ? '输入名称' : '输出名称';
+    nameInput.maxLength = 16;
+
+    const typeSelect = buildTypeSelect();
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'port-del';
+    delBtn.textContent = '×';
+    delBtn.title = '删除该端口';
+    delBtn.addEventListener('click', function () { row.remove(); });
+
+    row.append(nameInput, typeSelect, delBtn);
+    return row;
+  }
+
+  function openCustomDialog() {
+    document.getElementById('customName').value = '';
+
+    const inList = document.getElementById('inputPortList');
+    const outList = document.getElementById('outputPortList');
+    inList.innerHTML = '';
+    outList.innerHTML = '';
+
+    inList.appendChild(makePortEditorRow('in'));
+    outList.appendChild(makePortEditorRow('out'));
+
+    modalBackdrop.classList.add('show');
+    setTimeout(function () {
+      document.getElementById('customName').focus();
+    }, 50);
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove('show');
+  }
+
+  function confirmCustomNode() {
+    const rawName = document.getElementById('customName').value.trim();
+    const name = rawName || '自定义节点';
+
+    const inputs = [];
+    document.querySelectorAll('#inputPortList .port-row-editor').forEach(function (row) {
+      const pname = row.querySelector('.port-name-input').value.trim() || 'in';
+      const ptype = row.querySelector('.port-type-select').value;
+      inputs.push({ name: pname, type: ptype });
+    });
+
+    const outputs = [];
+    document.querySelectorAll('#outputPortList .port-row-editor').forEach(function (row) {
+      const pname = row.querySelector('.port-name-input').value.trim() || 'out';
+      const ptype = row.querySelector('.port-type-select').value;
+      outputs.push({ name: pname, type: ptype });
+    });
+
+    const accent = CUSTOM_ACCENTS[customAccentIdx % CUSTOM_ACCENTS.length];
+    customAccentIdx++;
+
+    const def = {
+      title: name,
+      scene: 'custom',
+      accent: accent,
+      inputs: inputs,
+      outputs: outputs
+    };
+
+    const cx = (canvas.clientWidth  / 2 - view.x) / view.k;
+    const cy = (canvas.clientHeight / 2 - view.y) / view.k;
+
+    const node = addNode('custom', cx - 92, cy - 40, null, def);
+    if (node) {
+      setSelected(node.id);
+      drawEdges();
+      toast('已添加自定义节点：' + name);
+    }
+
+    closeModal();
+  }
+
+  /* 弹窗事件 */
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', confirmCustomNode);
+  document.getElementById('addInputPort').addEventListener('click', function () {
+    document.getElementById('inputPortList').appendChild(makePortEditorRow('in'));
+  });
+  document.getElementById('addOutputPort').addEventListener('click', function () {
+    document.getElementById('outputPortList').appendChild(makePortEditorRow('out'));
+  });
+  modalBackdrop.addEventListener('mousedown', function (e) {
+    if (e.target === modalBackdrop) closeModal();
+  });
 
   /* ============================================================
      示例工作流
      ============================================================ */
 
-  function seedImage() {
-    const ckpt = addNode('checkpoint',  40,  150);
-    const pos  = addNode('clipEncode',  340, 50,  'Positive Prompt');
-    const neg  = addNode('clipEncode',  340, 235, 'Negative Prompt');
-    const lat  = addNode('emptyLatent', 340, 425);
-    const ks   = addNode('ksampler',    660, 140);
-    const vae  = addNode('vaeDecode',   960, 210);
-    const save = addNode('saveImage',   1190, 265);
+  function seedVision() {
+    /* ---- 图像分支 ---- */
+    const ckpt = addNode('checkpoint',  40,  140);
+    const pos  = addNode('clipEncode',  340, 20,  'Positive Prompt');
+    const neg  = addNode('clipEncode',  340, 205, 'Negative Prompt');
+    const lat  = addNode('emptyLatent', 340, 390);
+    const ks   = addNode('ksampler',    660, 110);
+    const vae  = addNode('vaeDecode',   960, 180);
+    const save = addNode('saveImage',   1190, 235);
 
     linkPorts(ckpt.id, 0, ks.id, 0);
     linkPorts(ckpt.id, 1, pos.id, 0);
@@ -1207,26 +1976,20 @@
     linkPorts(ks.id,   0, vae.id, 0);
     linkPorts(ckpt.id, 2, vae.id, 1);
     linkPorts(vae.id,  0, save.id, 0);
-  }
 
-  function seedVideo() {
-    const model   = addNode('videoModel',       40,  160);
-    const pos     = addNode('videoPrompt',      340, 60,  'Positive Prompt');
-    const neg     = addNode('videoPrompt',      340, 240, 'Negative Prompt');
-    const lat     = addNode('emptyLatentVideo', 340, 430);
-    const sampler = addNode('videoSampler',     660, 150);
-    const decode  = addNode('videoDecode',      960, 215);
-    const save    = addNode('saveVideo',        1190, 270);
+    /* ---- 视频分支（共用同一 Checkpoint / 提示词） ---- */
+    const vlat  = addNode('videoLatent',  340, 600);
+    const vs    = addNode('videoSampler', 660, 540);
+    const vdec  = addNode('videoDecode',  960, 600);
+    const vsave = addNode('saveVideo',    1190, 645);
 
-    linkPorts(model.id,   0, sampler.id, 0);
-    linkPorts(model.id,   1, pos.id,     0);
-    linkPorts(model.id,   1, neg.id,     0);
-    linkPorts(pos.id,     0, sampler.id, 1);
-    linkPorts(neg.id,     0, sampler.id, 2);
-    linkPorts(lat.id,     0, sampler.id, 3);
-    linkPorts(sampler.id, 0, decode.id,  0);
-    linkPorts(model.id,   2, decode.id,  1);
-    linkPorts(decode.id,  0, save.id,    0);
+    linkPorts(ckpt.id, 0, vs.id,    0);
+    linkPorts(pos.id,  0, vs.id,    1);
+    linkPorts(neg.id,  0, vs.id,    2);
+    linkPorts(vlat.id, 0, vs.id,    3);
+    linkPorts(vs.id,   0, vdec.id,  0);
+    linkPorts(ckpt.id, 2, vdec.id,  1);
+    linkPorts(vdec.id, 0, vsave.id, 0);
   }
 
   function seedAgent() {
@@ -1238,14 +2001,14 @@
     const router = addNode('router',       920, 220);
     const out    = addNode('agentOutput',  1150, 220);
 
-    linkPorts(sp.id,     0, llm.id,    0);   // PROMPT  → system
-    linkPorts(llm.id,    0, mem.id,    0);   // TEXT    → input
-    linkPorts(llm.id,    0, tool.id,   0);   // TEXT    → input
-    linkPorts(llm.id,    0, core.id,   0);   // TEXT    → llm
-    linkPorts(mem.id,    0, core.id,   2);   // MEMORY  → memory
-    linkPorts(tool.id,   0, core.id,   1);   // TOOL    → tool
-    linkPorts(core.id,   0, router.id, 0);   // AGENT   → agent
-    linkPorts(router.id, 0, out.id,    0);   // TEXT    → text
+    linkPorts(sp.id,   0, llm.id,    0);
+    linkPorts(llm.id,  0, mem.id,    0);
+    linkPorts(llm.id,  0, tool.id,   0);
+    linkPorts(llm.id,  0, core.id,   0);
+    linkPorts(mem.id,  0, core.id,   2);
+    linkPorts(tool.id, 0, core.id,   1);
+    linkPorts(core.id, 0, router.id, 0);
+    linkPorts(router.id, 0, out.id,  0);
   }
 
   function seedQuant() {
@@ -1257,20 +2020,159 @@
     const port = addNode('portfolio',      1150, 300);
     const bt   = addNode('backtest',       880, 100);
 
-    linkPorts(data.id, 0, ind.id,  0);   // DATA      → data
-    linkPorts(data.id, 0, bt.id,   1);   // DATA      → data
-    linkPorts(ind.id,  0, sig.id,  0);   // INDICATOR → indicator
-    linkPorts(sig.id,  0, risk.id, 0);   // SIGNAL    → signal
-    linkPorts(sig.id,  0, bt.id,   0);   // SIGNAL    → signal
-    linkPorts(risk.id, 0, exec.id, 0);   // ORDER     → order
-    linkPorts(exec.id, 0, port.id, 0);   // STATUS    → status
+    linkPorts(data.id, 0, ind.id,  0);
+    linkPorts(data.id, 0, bt.id,   1);
+    linkPorts(ind.id,  0, sig.id,  0);
+    linkPorts(sig.id,  0, risk.id, 0);
+    linkPorts(sig.id,  0, bt.id,   0);
+    linkPorts(risk.id, 0, exec.id, 0);
+    linkPorts(exec.id, 0, port.id, 0);
+  }
+
+  function seedCode() {
+    const req    = addNode('requirement',   40,  240);
+    const gen    = addNode('codeGen',       320, 220);
+    const parse  = addNode('codeParser',    620, 60);
+    const an     = addNode('codeAnalyzer',  900, 40);
+    const out    = addNode('codeOutput',    1160, 40);
+    const fmt    = addNode('codeFormatter', 620, 260);
+    const test   = addNode('testRunner',    900, 250);
+    const diff   = addNode('diffGenerator', 620, 440);
+    const commit = addNode('gitCommit',     900, 440);
+
+    linkPorts(req.id,   0, gen.id,    0);
+    linkPorts(gen.id,   0, parse.id,  0);
+    linkPorts(parse.id, 0, an.id,     0);
+    linkPorts(an.id,    0, out.id,    0);
+    linkPorts(gen.id,   0, fmt.id,    0);
+    linkPorts(fmt.id,   0, test.id,   0);
+    linkPorts(gen.id,   0, diff.id,   0);
+    linkPorts(diff.id,  0, commit.id, 0);
+  }
+
+  function seedMath() {
+    const numA  = addNode('numberInput',   40,  60);
+    const numB  = addNode('numberInput',   40,  180);
+    const add   = addNode('addOp',         300, 100);
+    const expr  = addNode('exprInput',     40,  380);
+    const deriv = addNode('derivative',    300, 340);
+    const integ = addNode('integral',      540, 340);
+    const solve = addNode('equationSolve', 780, 340);
+    const out   = addNode('mathOutput',    1020, 340);
+    const plot  = addNode('plot',          300, 540);
+
+    linkPorts(numA.id, 0, add.id,   0);
+    linkPorts(numB.id, 0, add.id,   1);
+    linkPorts(expr.id, 0, deriv.id, 0);
+    linkPorts(deriv.id, 0, integ.id, 0);
+    linkPorts(integ.id, 0, solve.id, 0);
+    linkPorts(solve.id, 0, out.id,  0);
+    linkPorts(expr.id, 0, plot.id,  0);
+  }
+
+  function seedSim() {
+    const cfg  = addNode('simConfig',    40,  100);
+    const bc   = addNode('boundaryCond', 40,  280);
+    const mesh = addNode('meshGen',      320, 100);
+    const sol  = addNode('solver',       580, 160);
+    const step = addNode('stepper',      840, 80);
+    const viz  = addNode('fieldViz',     840, 300);
+    const an   = addNode('trajAnalysis', 1100, 80);
+    const exp  = addNode('simExport',    1340, 80);
+
+    linkPorts(cfg.id,  0, mesh.id, 0);
+    linkPorts(mesh.id, 0, sol.id,  0);
+    linkPorts(cfg.id,  0, sol.id,  1);
+    linkPorts(bc.id,   0, sol.id,  2);
+    linkPorts(sol.id,  0, step.id, 0);
+    linkPorts(sol.id,  0, viz.id,  0);
+    linkPorts(step.id, 0, an.id,   0);
+    linkPorts(an.id,   0, exp.id,  0);
+  }
+
+  function seedData() {
+    const src   = addNode('datasetLoad',  40,  180);
+    const clean = addNode('dataClean',    300, 180);
+    const feat  = addNode('featureBuild', 560, 180);
+    const agg   = addNode('aggregate',    820, 60);
+    const corr  = addNode('correlation',  820, 240);
+    const chart = addNode('chartPlot',    820, 420);
+    const rep   = addNode('reportGen',    1080, 60);
+    const exp   = addNode('dataExport',   1320, 60);
+
+    linkPorts(src.id,   0, clean.id, 0);
+    linkPorts(clean.id, 0, feat.id,  0);
+    linkPorts(feat.id,  0, agg.id,   0);
+    linkPorts(feat.id,  0, corr.id,  0);
+    linkPorts(feat.id,  0, chart.id, 0);
+    linkPorts(agg.id,   0, rep.id,   0);
+    linkPorts(rep.id,   0, exp.id,   0);
+  }
+
+  function seedText() {
+    const doc   = addNode('docLoader',      40,  200);
+    const split = addNode('textSplitter',   320, 200);
+    const emb   = addNode('embedder',       600, 60);
+    const kw    = addNode('keywordExtract', 600, 220);
+    const sum   = addNode('summarizer',     600, 380);
+    const tok   = addNode('tokenizer',      600, 540);
+    const out   = addNode('textOutput',     880, 380);
+
+    linkPorts(doc.id,   0, split.id, 0);
+    linkPorts(split.id, 0, emb.id,   0);
+    linkPorts(split.id, 0, kw.id,    0);
+    linkPorts(split.id, 0, sum.id,   0);
+    linkPorts(split.id, 0, tok.id,   0);
+    linkPorts(sum.id,   0, out.id,   0);
+  }
+
+  function seedAudio() {
+    const load  = addNode('audioLoader',   40,  200);
+    const noise = addNode('noiseReduce',   320, 200);
+    const trim  = addNode('audioTrim',     600, 200);
+    const asr   = addNode('asr',           880, 100);
+    const spec  = addNode('spectrum',      880, 280);
+    const out   = addNode('transcriptOut', 1140, 100);
+    const save  = addNode('audioSave',     880, 460);
+
+    linkPorts(load.id,  0, noise.id, 0);
+    linkPorts(noise.id, 0, trim.id,  0);
+    linkPorts(trim.id,  0, asr.id,   0);
+    linkPorts(trim.id,  0, spec.id,  0);
+    linkPorts(trim.id,  0, save.id,  0);
+    linkPorts(asr.id,   0, out.id,   0);
+  }
+
+  function seedML() {
+    const ds    = addNode('mlDataset',    40,  180);
+    const prep  = addNode('mlPreprocess', 320, 180);
+    const feat  = addNode('mlFeature',    600, 180);
+    const train = addNode('mlTrain',      880, 180);
+    const eval_ = addNode('mlEval',       1160, 60);
+    const infer = addNode('mlInfer',      1160, 200);
+    const save  = addNode('mlSave',       1160, 360);
+    const out   = addNode('mlOutput',     1420, 200);
+
+    linkPorts(ds.id,    0, prep.id,  0);
+    linkPorts(prep.id,  0, feat.id,  0);
+    linkPorts(feat.id,  0, train.id, 0);
+    linkPorts(train.id, 0, eval_.id, 0);
+    linkPorts(train.id, 0, infer.id, 0);
+    linkPorts(train.id, 0, save.id,  0);
+    linkPorts(infer.id, 0, out.id,   0);
   }
 
   const SEEDS = {
-    image: seedImage,
-    video: seedVideo,
-    agent: seedAgent,
-    quant: seedQuant
+    vision: seedVision,
+    agent:  seedAgent,
+    quant:  seedQuant,
+    code:   seedCode,
+    math:   seedMath,
+    sim:    seedSim,
+    data:   seedData,
+    text:   seedText,
+    audio:  seedAudio,
+    ml:     seedML
   };
 
   /* ============================================================
@@ -1310,10 +2212,23 @@
      初始化
      ============================================================ */
 
+  /* 填充场景下拉框 */
+  SCENES.forEach(function (s) {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.label;
+    sceneSel.appendChild(opt);
+  });
+
+  currentScene = 'vision';
+  sceneSel.value = currentScene;
+
   renderPalette();
 
-  exampleSel.addEventListener('change', function () {
-    loadExample(exampleSel.value);
+  sceneSel.addEventListener('change', function () {
+    currentScene = sceneSel.value;
+    renderPalette();
+    loadExample(currentScene);
   });
 
   document.getElementById('btnFit').addEventListener('click', fitView);
@@ -1328,8 +2243,7 @@
     drawEdges();
   });
 
-  // 初始加载图像生成示例
-  loadExample('image');
+  loadExample('vision');
 
 })();
 </script>
