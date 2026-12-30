@@ -435,8 +435,10 @@
         setTimeout(()=>{
             initAllCharts();
             setInterval(autoAddNewKline, 5000);
-            setInterval(()=>{updateGauge();updateHeatmap();updateMap();updateLine();updateCount();},1800);
+            setInterval(()=>{updateGauge();updateCount();},1500);
+            setInterval(()=>{updateHeatmap();;updateLine();},3000);
             setInterval(()=>{updateScatter();updateJitter();},2000);
+            setInterval(()=>{updateMap();},10000);
             setInterval(()=>{updateBox();},1000);
             setInterval(()=>{updateBubble();},3000);
             setInterval(()=>{updateMatrixChart();},4000);
@@ -741,76 +743,118 @@
             bubbleChart.setOption(opt);
         }
 
-        function updateMap(){
-            const provinceCapitals = {
-                '北京': [116.40, 39.90], '天津': [117.20, 39.13], '上海': [121.47, 31.23],
-                '重庆': [106.50, 29.53], '石家庄': [114.48, 38.03], '太原': [112.53, 37.87],
-                '呼和浩特': [111.65, 40.82], '沈阳': [123.43, 41.80], '长春': [125.35, 43.88],
-                '哈尔滨': [126.63, 45.80], '南京': [118.78, 32.04], '杭州': [120.19, 30.26],
-                '合肥': [117.27, 31.86], '福州': [119.30, 26.08], '南昌': [115.89, 28.68],
-                '济南': [117.00, 36.65], '郑州': [113.65, 34.76], '武汉': [114.31, 30.52],
-                '长沙': [112.98, 28.21], '广州': [113.23, 23.16], '南宁': [108.33, 22.84],
-                '海口': [110.35, 20.02], '成都': [104.06, 30.67], '贵阳': [106.71, 26.57],
-                '昆明': [102.73, 25.04], '拉萨': [91.11, 29.66], '西安': [108.95, 34.27],
-                '兰州': [103.82, 36.05], '西宁': [101.74, 36.56], '银川': [106.27, 38.47],
-                '乌鲁木齐': [87.68, 43.77], '台北': [121.50, 25.05], '香港': [114.17, 22.28],
-                '澳门': [113.54, 22.19]
-            };
-            const fixedLines = [
-                { coords: [provinceCapitals['北京'], provinceCapitals['上海']] },
-                { coords: [provinceCapitals['北京'], provinceCapitals['广州']] },
-                { coords: [provinceCapitals['上海'], provinceCapitals['广州']] },
-                { coords: [provinceCapitals['广州'], provinceCapitals['成都']] },
-                { coords: [provinceCapitals['成都'], provinceCapitals['西安']] },
-                { coords: [provinceCapitals['西安'], provinceCapitals['北京']] },
-                { coords: [provinceCapitals['北京'], provinceCapitals['沈阳']] },
-                { coords: [provinceCapitals['沈阳'], provinceCapitals['哈尔滨']] },
-                { coords: [provinceCapitals['上海'], provinceCapitals['南京']] },
-                { coords: [provinceCapitals['南京'], provinceCapitals['杭州']] },
-                { coords: [provinceCapitals['北京'], provinceCapitals['武汉']] },
-                { coords: [provinceCapitals['武汉'], provinceCapitals['沈阳']] },
-                { coords: [provinceCapitals['杭州'], provinceCapitals['福州']] },
-                { coords: [provinceCapitals['福州'], provinceCapitals['广州']] },
-                { coords: [provinceCapitals['广州'], provinceCapitals['北京']] },
-                { coords: [provinceCapitals['南宁'], provinceCapitals['昆明']] },
-                { coords: [provinceCapitals['拉萨'], provinceCapitals['贵阳']] },
-                { coords: [provinceCapitals['贵阳'], provinceCapitals['重庆']] },
-                { coords: [provinceCapitals['重庆'], provinceCapitals['武汉']] },
-                { coords: [provinceCapitals['武汉'], provinceCapitals['郑州']] },
-                { coords: [provinceCapitals['郑州'], provinceCapitals['济南']] },
-                { coords: [provinceCapitals['济南'], provinceCapitals['北京']] },
-                { coords: [provinceCapitals['天津'], provinceCapitals['北京']] },
-                { coords: [provinceCapitals['郑州'], provinceCapitals['太原']] },
-                { coords: [provinceCapitals['太原'], provinceCapitals['呼和浩特']] },
-                { coords: [provinceCapitals['西安'], provinceCapitals['兰州']] },
-                { coords: [provinceCapitals['兰州'], provinceCapitals['北京']] },
-                { coords: [provinceCapitals['西宁'], provinceCapitals['拉萨']] },
-                { coords: [provinceCapitals['兰州'], provinceCapitals['银川']] },
-                { coords: [provinceCapitals['银川'], provinceCapitals['乌鲁木齐']] },
-                { coords: [provinceCapitals['广州'], provinceCapitals['海口']] },
-                { coords: [provinceCapitals['上海'], provinceCapitals['乌鲁木齐']] },
-                { coords: [provinceCapitals['广州'], provinceCapitals['香港']] },
-                { coords: [provinceCapitals['香港'], provinceCapitals['澳门']] },
-                { coords: [provinceCapitals['武汉'], provinceCapitals['长沙']] },
-                { coords: [provinceCapitals['长沙'], provinceCapitals['南昌']] },
-                { coords: [provinceCapitals['昆明'], provinceCapitals['合肥']] },
-                { coords: [provinceCapitals['上海'], provinceCapitals['广州']] },
-                { coords: [provinceCapitals['上海'], provinceCapitals['呼和浩特']] },
-                { coords: [provinceCapitals['合肥'], provinceCapitals['南京']] }
-            ];
-            const getRandomColor = () => ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff6600', '#ff0066', '#6600ff'][randomInt(0, 7)];
-            const lineColor = getRandomColor();
+        /* ============================================================
+           【MAP-17】特征轨迹流向地图
+           ------------------------------------------------------------
+           回到上一版结构：
+           1. 每条线是独立数据项，起止点随机，整批线统一一种颜色
+           2. 每条线通过 lineStyle.curveness = 0.2 呈现和原版一致的曲线
+           3. 线条数量锁定在基准值附近（约 28~32 条），视觉密度稳定
+           4. 保留 geo 底图与 effect 流光动画，replaceMerge 只替换 series
+           ============================================================ */
+        const MAP_PALETTE = ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff6600', '#ff0066', '#6600ff'];
+        const MAP_LINE_BASE = 30;   // 线条数量基准值
+        const MAP_PROVINCE_CAPITALS = {
+            '北京': [116.40, 39.90], '天津': [117.20, 39.13], '上海': [121.47, 31.23],
+            '重庆': [106.50, 29.53], '石家庄': [114.48, 38.03], '太原': [112.53, 37.87],
+            '呼和浩特': [111.65, 40.82], '沈阳': [123.43, 41.80], '长春': [125.35, 43.88],
+            '哈尔滨': [126.63, 45.80], '南京': [118.78, 32.04], '杭州': [120.19, 30.26],
+            '合肥': [117.27, 31.86], '福州': [119.30, 26.08], '南昌': [115.89, 28.68],
+            '济南': [117.00, 36.65], '郑州': [113.65, 34.76], '武汉': [114.31, 30.52],
+            '长沙': [112.98, 28.21], '广州': [113.23, 23.16], '南宁': [108.33, 22.84],
+            '海口': [110.35, 20.02], '成都': [104.06, 30.67], '贵阳': [106.71, 26.57],
+            '昆明': [102.73, 25.04], '拉萨': [91.11, 29.66], '西安': [108.95, 34.27],
+            '兰州': [103.82, 36.05], '西宁': [101.74, 36.56], '银川': [106.27, 38.47],
+            '乌鲁木齐': [87.68, 43.77], '台北': [121.50, 25.05], '香港': [114.17, 22.28],
+            '澳门': [113.54, 22.19]
+        };
+
+        function updateMap() {
+            if (!mapChart) return;
+            const cityNames = Object.keys(MAP_PROVINCE_CAPITALS);
+            if (!cityNames.length) return;
+
+            /* 1) 线条数量：基准值 ±2，保证视觉密度稳定 */
+            const lineCount = MAP_LINE_BASE + randomInt(-2, 3);   // 28 ~ 32
+
+            /* 2) 每轮随机抽 3~5 个枢纽城市，让流向有聚集感 */
+            const hubs = [];
+            const hubCount = randomInt(3, 6);
+            for (let i = 0; i < hubCount; i++) {
+                hubs.push(cityNames[randomInt(0, cityNames.length)]);
+            }
+
+            /* 3) 逐条生成起止点，起点 / 终点每轮都不同 */
+            const lines = [];
+            const usedPair = new Set();
+            let guard = 0;
+            while (lines.length < lineCount && guard < lineCount * 25) {
+                guard++;
+                const from = Math.random() < 0.65
+                    ? hubs[randomInt(0, hubs.length)]                        // 起点偏向枢纽
+                    : cityNames[randomInt(0, cityNames.length)];
+                const to = cityNames[randomInt(0, cityNames.length)];        // 终点全随机
+                if (from === to) continue;
+                const key = from + '→' + to;
+                if (usedPair.has(key)) continue;
+                usedPair.add(key);
+
+                lines.push({
+                    from: from,
+                    to: to,
+                    coords: [MAP_PROVINCE_CAPITALS[from].slice(), MAP_PROVINCE_CAPITALS[to].slice()],
+                    lineStyle: { curveness: 0.2 }   // 每条线独立曲线
+                });
+            }
+
+            /* 4) 整批线统一配色（保留原版设计），每轮随机切换一种颜色 */
+            const lineColor = MAP_PALETTE[randomInt(0, MAP_PALETTE.length)];
+
             const opt = {
                 backgroundColor: 'transparent',
-                geo: { map: 'china', roam: false, zoom: 1.2, itemStyle: { color: '#050505', borderColor: '#1a1a1a' }, emphasis: { itemStyle: { color: '#111' } } },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(17,17,17,0.96)',
+                    borderColor: '#333',
+                    textStyle: { color: '#e0e0e0', fontSize: 11 },
+                    formatter: p => {
+                        const d = p && p.data;
+                        if (!d || !d.from) return '';
+                        return '<span style="color:#00ffff">' + d.from + '</span> → ' +
+                               '<span style="color:#ff00ff">' + d.to + '</span>';
+                    }
+                },
+                geo: {
+                    map: 'china', roam: false, zoom: 1.2,
+                    itemStyle: { color: '#050505', borderColor: '#1a1a1a' },
+                    emphasis: { itemStyle: { color: '#111' } }
+                },
                 series: [{
-                    type: 'lines', coordinateSystem: 'geo', data: fixedLines,
-                    lineStyle: { color: lineColor, width: 0.2, opacity: 0.8, curveness: 0.2 },
-                    symbol: ['circle', 'circle'], symbolSize: [3, 3], symbolColor: '#ffffff',
-                    effect: { show: true, period: random(2, 4), trailLength: 0.1, color: '#ffffff', symbolSize: 2 }
+                    type: 'lines',
+                    coordinateSystem: 'geo',
+                    data: lines,
+                    lineStyle: {
+                        color: lineColor,
+                        width: 0.2,
+                        opacity: 0.8,
+                        curveness: 0.2
+                    },
+                    symbol: ['circle', 'circle'],
+                    symbolSize: [2, 2.6],
+                    symbolColor: '#ffffff',
+                    emphasis: { lineStyle: { width: 1.6 } },
+                    effect: {
+                        show: true,
+                        period: random(2.5, 4.5),   // 每轮流光速度随机
+                        trailLength: 0.18,
+                        color: '#ffffff',
+                        symbolSize: 2.5
+                    },
+                    zlevel: 2
                 }]
             };
-            mapChart.setOption(opt);
+            /* replaceMerge 只替换 series，避免旧轨迹残留，同时不重建 geo 底图 */
+            mapChart.setOption(opt, { replaceMerge: ['series'] });
         }
 
         function updateBox(){
