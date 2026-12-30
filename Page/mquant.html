@@ -16,199 +16,57 @@
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="../img/ico/icon-114.png">
     <link rel="apple-touch-icon-precomposed" sizes="144x144" href="../img/ico/icon-144.png">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background-color: #000000;
-            color: #e0e0e0;
-            font-family: 'Consolas', 'Monaco', monospace;
-            overflow-x: hidden;
-        }
-        .quant-window {
-            background: #0a0a0a;
-            border: 1px solid #1a1a1a;
-            border-radius: 4px;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.05);
-            position: relative;
-            overflow: hidden;
-        }
-        .quant-window::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background-size: 300% 100%;
-            animation: gradient-line 3s linear infinite;
-        }
-        @keyframes gradient-line {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 300% 50%; }
-        }
-        .window-header {
-            padding: 8px 12px;
-            background: #111;
-            border-bottom: 1px solid #1a1a1a;
-            font-size: 12px;
-            color: 00ffff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .window-content {
-            padding: 12px;
-            height: calc(100% - 32px);
-        }
-        .data-stream {
-            font-size: 11px;
-            line-height: 1.4;
-            color: #00ff00;
-            height: 100%;
-            overflow: hidden;
-        }
-        .matrix-text {
-            font-family: 'Consolas', monospace;
-            color: #00ffff;
-            font-size: 10px;
-            line-height: 1.2;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #000000; color: #e0e0e0; font-family: 'Consolas', 'Monaco', monospace; overflow-x: hidden; }
+        .quant-window { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 4px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.05); position: relative; overflow: hidden; }
+        .quant-window::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background-size: 300% 100%; animation: gradient-line 3s linear infinite; }
+        @keyframes gradient-line { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+        .window-header { padding: 8px 12px; background: #111; border-bottom: 1px solid #1a1a1a; font-size: 12px; color: 00ffff; display: flex; justify-content: space-between; align-items: center; }
+        .window-content { padding: 12px; height: calc(100% - 32px); }
+        .data-stream { font-size: 11px; line-height: 1.4; color: #00ff00; height: 100%; overflow: hidden; }
+        .matrix-text { font-family: 'Consolas', monospace; color: #00ffff; font-size: 10px; line-height: 1.2; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #050505; }
         ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #00ffff; }
         .blink { animation: blink 1s infinite alternate; }
         @keyframes blink { 0% { opacity: 0.6; } 100% { opacity: 1; } }
-        .grid-bg {
-            background-image: 
-                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        .chart-box {
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 100px;
-            display: block;
-        }
-        .tv-panel {
-            background: #0a0a0a;
-            border-right: 1px solid #1a1a1a;
-            padding: 10px;
-        }
-        .tv-indicator {
-            padding: 6px 10px;
-            border-radius: 3px;
-            font-size: 11px;
-            background: #111;
-            border: 1px solid #222;
-            white-space: nowrap;
-        }
-        .tv-title {
-            font-size: 13px;
-            color: #00ffff;
-            font-weight: 600;
-        }
-        .tv-value {
-            font-size: 16px;
-            font-weight: bold;
-        }
-        .kline-tooltip {
-            background: rgba(17, 17, 17, 0.98) !important;
-            border: 1px solid #333 !important;
-            border-radius: 4px !important;
-            padding: 10px !important;
-            color: #e0e0e0 !important;
-            font-size: 12px !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-        }
+        .grid-bg { background-image: linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px); background-size: 20px 20px; }
+        .chart-box { width: 100% !important; height: 100% !important; min-height: 100px; display: block; }
+        .tv-panel { background: #0a0a0a; border-right: 1px solid #1a1a1a; padding: 10px; }
+        .tv-indicator { padding: 6px 10px; border-radius: 3px; font-size: 11px; background: #111; border: 1px solid #222; white-space: nowrap; }
+        .tv-title { font-size: 13px; color: #00ffff; font-weight: 600; }
+        .tv-value { font-size: 16px; font-weight: bold; }
+        .kline-tooltip { background: rgba(17, 17, 17, 0.98) !important; border: 1px solid #333 !important; border-radius: 4px !important; padding: 10px !important; color: #e0e0e0 !important; font-size: 12px !important; box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important; }
 
-        /* ============ 真实行情：指数卡片 ============ */
-        .idx-grid {
-            display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 10px;
-        }
+        .idx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 1180px) { .idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 640px)  { .idx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-        .idx-card {
-            background: #0c0c0c;
-            border: 1px solid #1a1a1a;
-            border-top: 2px solid #1f1f1f;
-            border-radius: 3px;
-            padding: 11px 13px 10px;
-            position: relative;
-            overflow: hidden;
-            transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease, background .25s ease;
-        }
-        .idx-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(0, 255, 255, 0.28);
-            background: #0e0e0e;
-            box-shadow: 0 0 22px rgba(0, 255, 255, 0.07);
-        }
+        .idx-card { background: #0c0c0c; border: 1px solid #1a1a1a; border-top: 2px solid #1f1f1f; border-radius: 3px; padding: 11px 13px 10px; position: relative; overflow: hidden; transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease, background .25s ease; }
+        .idx-card:hover { transform: translateY(-2px); border-color: rgba(0, 255, 255, 0.28); background: #0e0e0e; box-shadow: 0 0 22px rgba(0, 255, 255, 0.07); }
         .idx-card.up   { border-top-color: #ef5350; }
         .idx-card.down { border-top-color: #26a690; }
         .idx-card.flat { border-top-color: #2a2a2a; }
-
-        .idx-name {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 11px; color: #7a7a7a; letter-spacing: .3px;
-        }
+        .idx-name { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #7a7a7a; letter-spacing: .3px; }
         .idx-code { font-size: 9px; color: #3d3d3d; letter-spacing: .8px; }
-        .idx-price {
-            font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 21px; font-weight: 700;
-            margin-top: 6px; letter-spacing: -.5px;
-            transition: color .3s ease;
-        }
+        .idx-price { font-family: 'Consolas', 'Monaco', monospace; font-size: 21px; font-weight: 700; margin-top: 6px; letter-spacing: -.5px; transition: color .3s ease; }
         .idx-chg { display: flex; gap: 6px; align-items: baseline; margin-top: 4px; font-family: 'Consolas', monospace; }
         .idx-pct { font-size: 13px; font-weight: 700; }
         .idx-amt { font-size: 10px; color: #4d4d4d; }
         .idx-bar { height: 2px; background: #161616; margin-top: 9px; border-radius: 2px; overflow: hidden; }
         .idx-bar > i { display: block; height: 100%; border-radius: 2px; transition: width .5s ease, background .5s ease; }
-
         .idx-price.up,   .idx-pct.up   { color: #ef5350; text-shadow: 0 0 18px rgba(239, 83, 80, .28); }
         .idx-price.down, .idx-pct.down { color: #26a690; text-shadow: 0 0 18px rgba(38, 166, 144, .24); }
         .idx-price.flat, .idx-pct.flat { color: #9a9a9a; }
 
-        /* ============ 真实行情：情绪 / 生态指标条 ============ */
-        .senti-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 10px;
-        }
+        .senti-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 900px) { .senti-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 560px) { .senti-grid { grid-template-columns: repeat(2, 1fr); } }
-
-        .senti-chip {
-            background: #0c0c0c;
-            border: 1px solid #1a1a1a;
-            border-radius: 3px;
-            padding: 12px 14px 11px;
-            position: relative;
-            overflow: hidden;
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-        .senti-chip:hover {
-            border-color: rgba(0,255,255,.25);
-            box-shadow: 0 0 18px rgba(0,255,255,.05);
-        }
-        .senti-chip .k {
-            font-size: 10px; color: #6a6a6a;
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 8px; letter-spacing: .3px;
-        }
+        .senti-chip { background: #0c0c0c; border: 1px solid #1a1a1a; border-radius: 3px; padding: 12px 14px 11px; position: relative; overflow: hidden; transition: border-color .25s ease, box-shadow .25s ease; }
+        .senti-chip:hover { border-color: rgba(0,255,255,.25); box-shadow: 0 0 18px rgba(0,255,255,.05); }
+        .senti-chip .k { font-size: 10px; color: #6a6a6a; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; letter-spacing: .3px; }
         .senti-chip .k .sub { font-size: 9px; color: #3d3d3d; }
-        .senti-chip .v {
-            font-family: 'Consolas','Monaco',monospace;
-            font-size: 22px; font-weight: 700;
-            line-height: 1.2; color: #e0e0e0;
-        }
+        .senti-chip .v { font-family: 'Consolas','Monaco',monospace; font-size: 22px; font-weight: 700; line-height: 1.2; color: #e0e0e0; }
         .senti-chip .v small { font-size: 11px; color: #4d4d4d; font-weight: 400; }
         .senti-chip .v.up   { color: #ef5350; text-shadow: 0 0 18px rgba(239,83,80,.28); }
         .senti-chip .v.down { color: #26a690; text-shadow: 0 0 18px rgba(38,166,144,.24); }
@@ -217,101 +75,34 @@
         .senti-chip .bar { height: 2px; background: #161616; border-radius: 2px; margin-top: 10px; overflow: hidden; }
         .senti-chip .bar > i { display: block; height: 100%; border-radius: 2px; transition: width .5s ease, background .5s ease; }
 
-        /* ============ 真实行情：板块异动列表 ============ */
-        .sector-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px;
-        }
+        .sector-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         @media (max-width: 900px) { .sector-grid { grid-template-columns: 1fr; } }
-
-        .sector-row {
-            display: grid;
-            grid-template-columns: 26px 1fr 74px 66px;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 11px;
-            background: #0c0c0c;
-            border: 1px solid #161616;
-            border-radius: 3px;
-            font-size: 12px;
-            transition: border-color .22s ease, background .22s ease, transform .22s ease;
-        }
-        .sector-row:hover {
-            border-color: rgba(0,255,255,.25);
-            background: #0e0e0e;
-            transform: translateX(2px);
-        }
-        .sector-rank {
-            width: 22px; height: 22px;
-            display: grid; place-items: center;
-            font-size: 10px; font-weight: 700;
-            color: #4d4d4d;
-            background: #141414;
-            border-radius: 2px;
-            font-family: 'Consolas', monospace;
-        }
+        .sector-row { display: grid; grid-template-columns: 26px 1fr 74px 66px; align-items: center; gap: 10px; padding: 9px 11px; background: #0c0c0c; border: 1px solid #161616; border-radius: 3px; font-size: 12px; transition: border-color .22s ease, background .22s ease, transform .22s ease; }
+        .sector-row:hover { border-color: rgba(0,255,255,.25); background: #0e0e0e; transform: translateX(2px); }
+        .sector-rank { width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #4d4d4d; background: #141414; border-radius: 2px; font-family: 'Consolas', monospace; }
         .sector-row:nth-child(1) .sector-rank { color: #ef5350; background: rgba(239,83,80,.10); box-shadow: 0 0 10px rgba(239,83,80,.18); }
         .sector-row:nth-child(2) .sector-rank { color: #ff9800; background: rgba(255,152,0,.08); }
         .sector-row:nth-child(3) .sector-rank { color: #ffd54f; background: rgba(255,213,79,.07); }
-
-        .sector-name {
-            font-weight: 600; color: #d0d0d0;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .sector-pct {
-            font-family: 'Consolas', monospace;
-            font-weight: 700; text-align: right; font-size: 12px;
-        }
+        .sector-name { font-weight: 600; color: #d0d0d0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sector-pct { font-family: 'Consolas', monospace; font-weight: 700; text-align: right; font-size: 12px; }
         .sector-pct.up   { color: #ef5350; }
         .sector-pct.down { color: #26a690; }
         .sector-pct.flat { color: #9a9a9a; }
-        .sector-breadth {
-            font-family: 'Consolas', monospace;
-            font-size: 10px; text-align: right; color: #555;
-        }
-        .anomaly-badge {
-            display: inline-block;
-            font-size: 9px; font-weight: 700;
-            padding: 1px 5px; border-radius: 2px;
-            margin-left: 6px; vertical-align: middle;
-            animation: badgeBreath 2.4s ease-in-out infinite;
-        }
+        .sector-breadth { font-family: 'Consolas', monospace; font-size: 10px; text-align: right; color: #555; }
+        .anomaly-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 2px; margin-left: 6px; vertical-align: middle; animation: badgeBreath 2.4s ease-in-out infinite; }
         @keyframes badgeBreath { 0%,100%{opacity:1} 50%{opacity:.5} }
         .anomaly-up   { background: rgba(239,83,80,.14); color: #ef5350; }
         .anomaly-down { background: rgba(38,166,144,.14); color: #26a690; }
 
-        /* ============ 真实行情：盘中推演 ============ */
-        .fc-verdict {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 14px; border-radius: 3px;
-            font-size: 12px; font-weight: 700;
-            font-family: 'Consolas', 'Monaco', monospace;
-            border: 1px solid #1f1f1f; background: #0e0e0e; color: #8a8a8a;
-            transition: all .35s ease;
-        }
+        .fc-verdict { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 3px; font-size: 12px; font-weight: 700; font-family: 'Consolas', 'Monaco', monospace; border: 1px solid #1f1f1f; background: #0e0e0e; color: #8a8a8a; transition: all .35s ease; }
         .fc-verdict.up   { color: #ef5350; border-color: rgba(239,83,80,.35);  background: rgba(239,83,80,.06);  box-shadow: 0 0 18px rgba(239,83,80,.10); }
         .fc-verdict.down { color: #26a690; border-color: rgba(38,166,144,.35); background: rgba(38,166,144,.06); box-shadow: 0 0 18px rgba(38,166,144,.08); }
         .fc-verdict.flat { color: #9a9a9a; border-color: #242424; }
-
-        .fc-svg-wrap {
-            position: relative; width: 100%; height: 240px;
-            background: #060606;
-            border: 1px solid #141414;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-        .fc-svg-wrap::after {
-            content: ""; position: absolute; inset: 0; pointer-events: none;
-            background: repeating-linear-gradient(0deg,
-                transparent 0px, transparent 3px,
-                rgba(0, 255, 255, .018) 3px, rgba(0, 255, 255, .018) 4px);
-        }
+        .fc-svg-wrap { position: relative; width: 100%; height: 240px; background: #060606; border: 1px solid #141414; border-radius: 3px; overflow: hidden; }
+        .fc-svg-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(0, 255, 255, .018) 3px, rgba(0, 255, 255, .018) 4px); }
         .fc-svg-wrap svg { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
-
         .legend-dot { display: inline-block; vertical-align: middle; margin-right: 6px; }
         .loading { opacity: .45; pointer-events: none; }
-
         @keyframes tickFlash { 0% { background: rgba(0,255,255,.14); } 100% { background: transparent; } }
         .tick-flash { animation: tickFlash .6s ease; border-radius: 3px; }
     </style>
@@ -333,7 +124,6 @@
 
     <div class="pt-8 p-4 pb-20">
 
-        <!-- ================= 真实行情 · A股重点指数 ================= -->
         <div class="quant-window w-full mb-6">
             <div class="window-header">
                 <span class="text-base">【MARKET-01】A股重点指数 - 实时行情监控</span>
@@ -350,45 +140,43 @@
             </div>
         </div>
 
-        <!-- ================= 真实行情：情绪 / 生态指标条 ================= -->
         <div class="quant-window w-full mb-6">
             <div class="window-header">
                 <span class="text-base">【SENTI-00】情绪 · 生态指标 - 市场温度监控</span>
                 <div class="flex items-center gap-4 flex-wrap">
                     <span class="text-pink-400 animate-pulse text-[11px]">● 实时采集</span>
                     <span class="text-xs bg-[#111] px-2 py-1 rounded text-gray-300">沪深A股</span>
-                    <span class="text-xs bg-[#111] px-2 py-1 rounded text-gray-300">不含ST/北交所</span>
+                    <span class="text-xs bg-[#111] px-2 py-1 rounded text-gray-300">板块广度</span>
                 </div>
             </div>
             <div class="window-content">
                 <div class="senti-grid">
+                    <div class="senti-chip">
+                        <div class="k"><span>全市场涨跌家数</span><span class="sub">涨 / 跌 / 平</span></div>
+                        <div class="v"><span class="up" id="senti-up">--</span> <small>/</small> <span class="down" id="senti-down">--</span> <small>/</small> <span id="senti-flat" style="color:#9a9a9a">--</span></div>
+                    </div>
                     <div class="senti-chip">
                         <div class="k"><span>两市成交额</span><span class="sub">SH+SZ</span></div>
                         <div class="v" id="senti-turnover">--</div>
                         <div class="bar"><i id="senti-turnover-bar" style="width:0%"></i></div>
                     </div>
                     <div class="senti-chip">
-                        <div class="k"><span>涨停 / 跌停</span><span class="sub">家数</span></div>
-                        <div class="v"><span class="up" id="senti-zt">--</span> <small>/</small> <span class="down" id="senti-dt">--</span></div>
+                        <div class="k"><span>行业板块涨跌比</span><span class="sub">上涨板块 / 下跌板块</span></div>
+                        <div class="v" id="senti-sector-ratio">--</div>
+                        <div class="bar"><i id="senti-sector-bar" style="width:0%"></i></div>
                     </div>
                     <div class="senti-chip">
-                        <div class="k"><span>炸板率</span><span class="sub">炸板/(涨停+炸板)</span></div>
-                        <div class="v" id="senti-zb">--</div>
-                        <div class="bar"><i id="senti-zb-bar" style="width:0%"></i></div>
+                        <div class="k"><span>上证振幅 / 换手</span><span class="sub">SH 000001</span></div>
+                        <div class="v"><span id="senti-amplitude">--</span> <small>% /</small> <span id="senti-turnover-rate" style="font-size:16px">--</span><small>%</small></div>
                     </div>
                     <div class="senti-chip">
-                        <div class="k"><span>连板高度</span><span class="sub">最高连板</span></div>
-                        <div class="v" id="senti-lianban">--</div>
-                    </div>
-                    <div class="senti-chip">
-                        <div class="k"><span>昨日涨停今日</span><span class="sub">平均涨幅</span></div>
-                        <div class="v" id="senti-yzt">--</div>
+                        <div class="k"><span>上证量比</span><span class="sub">SH 000001</span></div>
+                        <div class="v" id="senti-volume-ratio">--</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- ================= 真实行情：盘中推演 ================= -->
         <div class="quant-window w-full mb-6">
             <div class="window-header">
                 <span class="text-base">【FORECAST-02】盘中推演 - 上证综指蒙特卡洛路径</span>
@@ -409,7 +197,6 @@
                         <span>涨跌比 <b id="fc-breadth" class="text-gray-300 font-normal">--</b></span>
                     </div>
                 </div>
-
                 <div class="fc-svg-wrap">
                     <svg id="forecast-chart" viewBox="0 0 800 230">
                         <defs>
@@ -425,30 +212,25 @@
                         </defs>
                         <g id="gridLines" stroke="rgba(0,255,255,.06)" stroke-width="1"></g>
                         <path id="confBand" fill="url(#bandGrad)"></path>
-                        <path id="realPath" fill="none" stroke="#8fa3bf" stroke-width="1.8"
-                              stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path>
-                        <path id="forecastPath" fill="none" stroke="url(#lineGlow)" stroke-width="2.4"
-                              stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"></path>
+                        <path id="realPath" fill="none" stroke="#8fa3bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path>
+                        <path id="forecastPath" fill="none" stroke="url(#lineGlow)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"></path>
                         <circle id="nowDot" r="4" fill="#05070D" stroke="#8fa3bf" stroke-width="2"></circle>
                         <circle id="endDot" r="3.6" fill="#00ffff"></circle>
                     </svg>
                 </div>
-
                 <div class="flex gap-5 flex-wrap mt-2 text-[10px] text-gray-500">
                     <span><i class="legend-dot" style="width:16px;height:2px;background:#8fa3bf"></i>盘中已实现路径（示意）</span>
                     <span><i class="legend-dot" style="width:16px;height:2px;background:linear-gradient(90deg,#00ffff,#7b61ff,#ff00ff)"></i>蒙特卡洛中位路径</span>
                     <span><i class="legend-dot" style="width:16px;height:8px;background:rgba(0,255,255,.16)"></i>80% 置信带</span>
                 </div>
-
                 <div class="mt-3 text-[10px] text-gray-600 leading-relaxed">
                     推演基于已实现波动率、涨跌家数比与板块广度构造漂移项，以几何布朗运动做 200 条蒙特卡洛路径，展示中位路径与 80% 置信带。
-                    盘中路径为示意性重建。指数行情来自东方财富 ulist 接口，涨跌家数来自 push2ex 涨跌分布接口（沪深 A 股，不含 ST / 北交所）。
+                    盘中路径为示意性重建。指数行情来自东方财富 push2 ulist 接口。
                     本模块仅作观测参考，不构成任何投资建议。
                 </div>
             </div>
         </div>
 
-        <!-- ================= 真实行情：板块异动 ================= -->
         <div class="quant-window w-full mb-6">
             <div class="window-header">
                 <span class="text-base">【SECTOR-03】板块异动 - 行业排名与资金流向</span>
@@ -465,7 +247,6 @@
             </div>
         </div>
 
-        <!-- ================= 原有：CORE-01 ================= -->
         <div class="quant-window w-full h-[calc(100vh-48px)] mb-6" style="position: relative;">
             <div class="window-header h-10">
                 <span class="text-base">【CORE-01】时序特征K线可视化 - 高阶状态向量分析</span>
@@ -476,7 +257,6 @@
                     <span class="text-xs bg-[#111] px-2 py-1 rounded text-gray-300">精度: 0.01</span>
                 </div>
             </div>
-
             <div class="window-content h-[calc(100%-40px)] flex flex-col">
                 <div class="flex gap-4 mb-3">
                     <div class="tv-panel flex-1 flex justify-between items-center">
@@ -502,34 +282,14 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="flex gap-2 mb-3 flex-wrap">
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">MA7</div>
-                        <div id="ma7" class="text-white">0.00</div>
-                    </div>
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">MA25</div>
-                        <div id="ma25" class="text-white">0.00</div>
-                    </div>
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">RSI</div>
-                        <div id="rsi" class="text-white">0.00</div>
-                    </div>
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">MACD</div>
-                        <div id="macd" class="text-white">0.00</div>
-                    </div>
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">BOLL</div>
-                        <div id="boll" class="text-white">0.00</div>
-                    </div>
-                    <div class="tv-indicator">
-                        <div class="text-gray-400">KDJ-K</div>
-                        <div id="kdj" class="text-white">0.00</div>
-                    </div>
+                    <div class="tv-indicator"><div class="text-gray-400">MA7</div><div id="ma7" class="text-white">0.00</div></div>
+                    <div class="tv-indicator"><div class="text-gray-400">MA25</div><div id="ma25" class="text-white">0.00</div></div>
+                    <div class="tv-indicator"><div class="text-gray-400">RSI</div><div id="rsi" class="text-white">0.00</div></div>
+                    <div class="tv-indicator"><div class="text-gray-400">MACD</div><div id="macd" class="text-white">0.00</div></div>
+                    <div class="tv-indicator"><div class="text-gray-400">BOLL</div><div id="boll" class="text-white">0.00</div></div>
+                    <div class="tv-indicator"><div class="text-gray-400">KDJ-K</div><div id="kdj" class="text-white">0.00</div></div>
                 </div>
-
                 <div class="flex-1">
                     <div id="main-kline" class="chart-box"></div>
                 </div>
@@ -538,161 +298,81 @@
 
         <div class="flex flex-wrap gap-6 mb-8">
             <div class="quant-window w-[380px] h-[320px]">
-                <div class="window-header">
-                    <span>【SYSTEM-02】系统资源占用</span>
-                    <span class="text-yellow-400">实时监控</span>
-                </div>
-                <div class="window-content">
-                    <div id="gauge-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【SYSTEM-02】系统资源占用</span><span class="text-yellow-400">实时监控</span></div>
+                <div class="window-content"><div id="gauge-chart" class="chart-box"></div></div>
             </div>
             <div class="quant-window flex-1 h-[320px] min-w-[500px]">
-                <div class="window-header">
-                    <span>【AI-06】注意力分数热力图 - 谱嵌入分析</span>
-                    <span class="text-cyan-400">计算中</span>
-                </div>
-                <div class="window-content">
-                    <div id="heatmap-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【AI-06】注意力分数热力图 - 谱嵌入分析</span><span class="text-cyan-400">计算中</span></div>
+                <div class="window-content"><div id="heatmap-chart" class="chart-box"></div></div>
             </div>
         </div>
 
         <div class="flex flex-wrap gap-6 mb-8">
             <div class="quant-window flex-1 h-[350px] min-w-[450px]">
-                <div class="window-header">
-                    <span>【ANALYZE-07】特征空间散点分布</span>
-                    <span class="text-purple-400">映射中</span>
-                </div>
-                <div class="window-content">
-                    <div id="scatter-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【ANALYZE-07】特征空间散点分布</span><span class="text-purple-400">映射中</span></div>
+                <div class="window-content"><div id="scatter-chart" class="chart-box"></div></div>
             </div>
             <div class="quant-window w-[420px] h-[350px]">
-                <div class="window-header">
-                    <span>【DATA-08】量化数据流实时日志</span>
-                    <span class="text-green-400">接收中</span>
-                </div>
-                <div class="window-content">
-                    <div id="data-log" class="data-stream"></div>
-                </div>
+                <div class="window-header"><span>【DATA-08】量化数据流实时日志</span><span class="text-green-400">接收中</span></div>
+                <div class="window-content"><div id="data-log" class="data-stream"></div></div>
             </div>
         </div>
 
         <div class="quant-window w-full h-[400px] mb-8">
-            <div class="window-header">
-                <span>【CORR-09】特征关联矩阵图 - 全维度相关性分析</span>
-                <span class="text-cyan-400">深度分析</span>
-            </div>
-            <div class="window-content">
-                <div id="matrix-chart" class="chart-box"></div>
-            </div>
+            <div class="window-header"><span>【CORR-09】特征关联矩阵图 - 全维度相关性分析</span><span class="text-cyan-400">深度分析</span></div>
+            <div class="window-content"><div id="matrix-chart" class="chart-box"></div></div>
         </div>
 
         <div class="flex flex-wrap gap-6 mb-8">
             <div class="quant-window w-[450px] h-[400px]">
-                <div class="window-header">
-                    <span>【MODEL-10】高阶特征参数矩阵</span>
-                    <span class="text-pink-400">优化中</span>
-                </div>
+                <div class="window-header"><span>【MODEL-10】高阶特征参数矩阵</span><span class="text-pink-400">优化中</span></div>
                 <div class="window-content matrix-text overflow-auto p-2" id="param-matrix"></div>
             </div>
             <div class="quant-window flex-1 h-[400px] min-w-[500px]">
-                <div class="window-header">
-                    <span>【SPACE-11】空间特征气泡分布图</span>
-                    <span class="text-yellow-400">渲染中</span>
-                </div>
-                <div class="window-content">
-                    <div id="bubble-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【SPACE-11】空间特征气泡分布图</span><span class="text-yellow-400">渲染中</span></div>
+                <div class="window-content"><div id="bubble-chart" class="chart-box"></div></div>
             </div>
         </div>
 
         <div class="flex flex-wrap gap-6 mb-8">
             <div class="quant-window w-[320px] h-[300px]">
-                <div class="window-header">
-                    <span>【TIME-12】时序核函数分析</span>
-                    <span class="text-green-400">运算中</span>
-                </div>
-                <div class="window-content">
-                    <div id="line-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【TIME-12】时序核函数分析</span><span class="text-green-400">运算中</span></div>
+                <div class="window-content"><div id="line-chart" class="chart-box"></div></div>
             </div>
             <div class="quant-window flex-1 h-[300px] min-w-[400px]">
-                <div class="window-header">
-                    <span>【DISTR-13】特征抖动分布图</span>
-                    <span class="text-pink-400">采样中</span>
-                </div>
-                <div class="window-content">
-                    <div id="jitter-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【DISTR-13】特征抖动分布图</span><span class="text-pink-400">采样中</span></div>
+                <div class="window-content"><div id="jitter-chart" class="chart-box"></div></div>
             </div>
             <div class="quant-window w-[280px] h-[300px]">
-                <div class="window-header">
-                    <span>【COUNT-14】维度计数统计</span>
-                    <span class="text-yellow-400">更新中</span>
-                </div>
-                <div class="window-content">
-                    <div id="count-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【COUNT-14】维度计数统计</span><span class="text-yellow-400">更新中</span></div>
+                <div class="window-content"><div id="count-chart" class="chart-box"></div></div>
             </div>
         </div>
 
         <div class="flex flex-wrap gap-6 mb-8">
             <div class="quant-window flex-1 h-[380px] min-w-[600px]">
-                <div class="window-header">
-                    <span>【STAT-15】边缘分布箱形图</span>
-                    <span class="text-purple-400">统计中</span>
-                </div>
-                <div class="window-content">
-                    <div id="box-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【STAT-15】边缘分布箱形图</span><span class="text-purple-400">统计中</span></div>
+                <div class="window-content"><div id="box-chart" class="chart-box"></div></div>
             </div>
             <div class="quant-window w-[380px] h-[380px]">
-                <div class="window-header">
-                    <span>【MAP-16】特征轨迹流向地图</span>
-                    <span class="text-cyan-400">追踪中</span>
-                </div>
-                <div class="window-content">
-                    <div id="map-chart" class="chart-box"></div>
-                </div>
+                <div class="window-header"><span>【MAP-16】特征轨迹流向地图</span><span class="text-cyan-400">追踪中</span></div>
+                <div class="window-content"><div id="map-chart" class="chart-box"></div></div>
             </div>
         </div>
 
         <div class="quant-window w-full h-[120px]">
-            <div class="window-header">
-                <span>【SYSTEM-17】系统总控面板</span>
-                <span class="text-green-400">运行正常</span>
-            </div>
+            <div class="window-header"><span>【SYSTEM-17】系统总控面板</span><span class="text-green-400">运行正常</span></div>
             <div class="window-content grid grid-cols-6 gap-4 text-[11px]">
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">模型状态</div>
-                    <div class="text-cyan-400 text-lg mt-1" id="model-status">ACTIVE</div>
-                </div>
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">计算节点</div>
-                    <div class="text-green-400 text-lg mt-1" id="node-count">24/24</div>
-                </div>
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">数据吞吐量</div>
-                    <div class="text-purple-400 text-lg mt-1" id="data-speed">4.2GB/s</div>
-                </div>
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">特征提取率</div>
-                    <div class="text-pink-400 text-lg mt-1" id="feature-rate">99.2%</div>
-                </div>
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">预测精度</div>
-                    <div class="text-yellow-400 text-lg mt-1" id="predict-acc">87.6%</div>
-                </div>
-                <div class="border border-[#1a1a1a] p-2">
-                    <div class="text-gray-400">系统版本</div>
-                    <div class="text-white text-lg mt-1">PRO-7.2.4</div>
-                </div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">模型状态</div><div class="text-cyan-400 text-lg mt-1" id="model-status">ACTIVE</div></div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">计算节点</div><div class="text-green-400 text-lg mt-1" id="node-count">24/24</div></div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">数据吞吐量</div><div class="text-purple-400 text-lg mt-1" id="data-speed">4.2GB/s</div></div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">特征提取率</div><div class="text-pink-400 text-lg mt-1" id="feature-rate">99.2%</div></div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">预测精度</div><div class="text-yellow-400 text-lg mt-1" id="predict-acc">87.6%</div></div>
+                <div class="border border-[#1a1a1a] p-2"><div class="text-gray-400">系统版本</div><div class="text-white text-lg mt-1">PRO-7.2.4</div></div>
             </div>
         </div>
     </div>
 
-    <!-- ================= 原有脚本（模拟数据可视化） ================= -->
     <script>
         function updateTime(){const t=new Date;document.getElementById('current-time').innerText=t.toLocaleTimeString()}
         setInterval(updateTime,1000);updateTime();
@@ -755,21 +435,11 @@
         setTimeout(()=>{
             initAllCharts();
             setInterval(autoAddNewKline, 5000);
-            setInterval(()=>{
-                updateGauge();updateHeatmap();updateMap();updateLine();updateCount();
-            },1800);
-            setInterval(()=>{
-                updateScatter();updateJitter();
-            },2000);
-            setInterval(()=>{
-                updateBox();
-            },1000);
-            setInterval(()=>{
-                updateBubble();
-            },3000);
-            setInterval(()=>{
-                updateMatrixChart();
-            },4000);
+            setInterval(()=>{updateGauge();updateHeatmap();updateMap();updateLine();updateCount();},1800);
+            setInterval(()=>{updateScatter();updateJitter();},2000);
+            setInterval(()=>{updateBox();},1000);
+            setInterval(()=>{updateBubble();},3000);
+            setInterval(()=>{updateMatrixChart();},4000);
 
             window.addEventListener('resize',()=>{
                 mainKline&&mainKline.resize();
@@ -788,7 +458,7 @@
 
         function initAllCharts(){
             mainKline=echarts.init(document.getElementById('main-kline'));
-            initGaugeChart(); 
+            initGaugeChart();
             heatmapChart=echarts.init(document.getElementById('heatmap-chart'));
             scatterChart=echarts.init(document.getElementById('scatter-chart'));
             bubbleChart=echarts.init(document.getElementById('bubble-chart'));
@@ -799,9 +469,9 @@
             countChart=echarts.init(document.getElementById('count-chart'));
             matrixChart=echarts.init(document.getElementById('matrix-chart'));
 
-            let startIndex = 0; 
+            let startIndex = 0;
             for(let i=0;i<MAX_KLINE_COUNT;i++){
-                const timeStr = String(startIndex + i); 
+                const timeStr = String(startIndex + i);
                 xAxisData.push(timeStr);
                 const open = lastPrice + random(-80,80);
                 const close = open + random(-60,60);
@@ -815,369 +485,208 @@
             renderKline();
         }
 
-function calculateTechIndicators() {
-    ma7Data = [];
-    ma25Data = [];
-    bollUpperData = [];
-    bollMiddleData = [];
-    bollLowerData = [];
-    macdData = [];
-    difData = [];
-    deaData = [];
-    kdjKData = [];
-    kdjDData = [];
-    kdjJData = [];
+        function calculateTechIndicators() {
+            ma7Data = []; ma25Data = []; bollUpperData = []; bollMiddleData = []; bollLowerData = [];
+            macdData = []; difData = []; deaData = []; kdjKData = []; kdjDData = []; kdjJData = [];
 
-    for (let i = 0; i < klineData.length; i++) {
-        if (i < 6) {
-            ma7Data.push(null);
-        } else {
-            let sum = 0;
-            for (let j = i - 6; j <= i; j++) {
-                sum += klineData[j][1];
+            for (let i = 0; i < klineData.length; i++) {
+                if (i < 6) ma7Data.push(null);
+                else { let sum = 0; for (let j = i - 6; j <= i; j++) sum += klineData[j][1]; ma7Data.push(sum / 7); }
             }
-            ma7Data.push(sum / 7);
-        }
-    }
-
-    for (let i = 0; i < klineData.length; i++) {
-        if (i < 24) {
-            ma25Data.push(null);
-        } else {
-            let sum = 0;
-            for (let j = i - 24; j <= i; j++) {
-                sum += klineData[j][1];
+            for (let i = 0; i < klineData.length; i++) {
+                if (i < 24) ma25Data.push(null);
+                else { let sum = 0; for (let j = i - 24; j <= i; j++) sum += klineData[j][1]; ma25Data.push(sum / 25); }
             }
-            ma25Data.push(sum / 25);
-        }
-    }
-
-    for (let i = 0; i < klineData.length; i++) {
-        if (i < 19) {
-            bollUpperData.push(null);
-            bollMiddleData.push(null);
-            bollLowerData.push(null);
-        } else {
-            let sum = 0;
-            let closeArr = [];
-            for (let j = i - 19; j <= i; j++) {
-                sum += klineData[j][1];
-                closeArr.push(klineData[j][1]);
+            for (let i = 0; i < klineData.length; i++) {
+                if (i < 19) { bollUpperData.push(null); bollMiddleData.push(null); bollLowerData.push(null); }
+                else {
+                    let sum = 0; let closeArr = [];
+                    for (let j = i - 19; j <= i; j++) { sum += klineData[j][1]; closeArr.push(klineData[j][1]); }
+                    const middle = sum / 20;
+                    let variance = 0; closeArr.forEach(close => { variance += Math.pow(close - middle, 2); });
+                    const std = Math.sqrt(variance / 20);
+                    bollUpperData.push(middle + 2 * std); bollMiddleData.push(middle); bollLowerData.push(middle - 2 * std);
+                }
             }
-            const middle = sum / 20;
-            let variance = 0;
-            closeArr.forEach(close => {
-                variance += Math.pow(close - middle, 2);
-            });
-            const std = Math.sqrt(variance / 20);
-            const upper = middle + 2 * std;
-            const lower = middle - 2 * std;
-
-            bollUpperData.push(upper);
-            bollMiddleData.push(middle);
-            bollLowerData.push(lower);
-        }
-    }
-
-    let ema12 = [];
-    let ema26 = [];
-    for (let i = 0; i < klineData.length; i++) {
-        const close = klineData[i][1];
-        if (i === 0) {
-            ema12.push(close);
-        } else {
-            ema12.push((2 * close + 10 * ema12[i - 1]) / 12);
-        }
-        if (i === 0) {
-            ema26.push(close);
-        } else {
-            ema26.push((2 * close + 24 * ema26[i - 1]) / 26);
-        }
-        const dif = ema12[i] - ema26[i];
-        difData.push(dif);
-        if (i === 0) {
-            deaData.push(dif);
-        } else {
-            deaData.push((2 * dif + 7 * deaData[i - 1]) / 9);
-        }
-        macdData.push(2 * (dif - deaData[i]));
-    }
-
-    let rsv = [];
-    for (let i = 0; i < klineData.length; i++) {
-        if (i < 8) {
-            rsv.push(null);
-            kdjKData.push(null);
-            kdjDData.push(null);
-            kdjJData.push(null);
-        } else {
-            let highArr = [];
-            let lowArr = [];
-            for (let j = i - 8; j <= i; j++) {
-                highArr.push(klineData[j][3]);
-                lowArr.push(klineData[j][2]);
+            let ema12 = []; let ema26 = [];
+            for (let i = 0; i < klineData.length; i++) {
+                const close = klineData[i][1];
+                if (i === 0) ema12.push(close); else ema12.push((2 * close + 10 * ema12[i - 1]) / 12);
+                if (i === 0) ema26.push(close); else ema26.push((2 * close + 24 * ema26[i - 1]) / 26);
+                const dif = ema12[i] - ema26[i]; difData.push(dif);
+                if (i === 0) deaData.push(dif); else deaData.push((2 * dif + 7 * deaData[i - 1]) / 9);
+                macdData.push(2 * (dif - deaData[i]));
             }
-            const highest = Math.max(...highArr);
-            const lowest = Math.min(...lowArr);
-            const close = klineData[i][1];
-            rsv.push(((close - lowest) / (highest - lowest)) * 100);
-            const k = (2 * (kdjKData[i - 1] || 50) + rsv[i]) / 3;
-            const d = (2 * (kdjDData[i - 1] || 50) + k) / 3;
-            const j = 3 * k - 2 * d;
-
-            kdjKData.push(k);
-            kdjDData.push(d);
-            kdjJData.push(j);
-        }
-    }
-}
-
-function autoAddNewKline() {
-    const open = lastPrice + random(-50, 50);
-    const close = open + random(-40, 40);
-    const low = Math.min(open, close) - random(20, 60);
-    const high = Math.max(open, close) + random(20, 60);
-    const vol = Math.abs(close - open) * 60 + random(2000, 12000);
-
-    const lastIndex = parseInt(xAxisData[xAxisData.length - 1]) || 0;
-    xAxisData.push(String(lastIndex + 1));
-    klineData.push([open, close, low, high]);
-    volData.push(vol);
-
-    if (xAxisData.length > MAX_KLINE_COUNT) {
-        xAxisData.shift();
-        klineData.shift();
-        volData.shift();
-    }
-    lastPrice = close;
-
-    calculateTechIndicators();
-    renderKline();
-}
-
-function renderKline() {
-    let maxP = -Infinity, minP = Infinity;
-    klineData.forEach(item => {
-        maxP = Math.max(maxP, item[3]);
-        minP = Math.min(minP, item[2]);
-    });
-
-    const firstClose = klineData[0][1];
-    const nowClose = klineData[klineData.length - 1][1];
-    const chg = ((nowClose - firstClose) / firstClose * 100).toFixed(2);
-
-    document.getElementById('tv-price').innerText = nowClose.toFixed(2);
-    document.getElementById('tv-change').innerText = (chg >= 0 ? '+' : '') + chg + '%';
-    document.getElementById('tv-change').className = 'tv-value ' + (chg >= 0 ? 'text-red-400' : 'text-green-400');
-    document.getElementById('tv-high').innerText = maxP.toFixed(2);
-    document.getElementById('tv-low').innerText = minP.toFixed(2);
-    document.getElementById('tv-volume').innerText = (volData.reduce((a, b) => a + b, 0) / 1000).toFixed(1) + 'K';
-
-    const currentMA7 = ma7Data[ma7Data.length - 1] || nowClose;
-    const currentMA25 = ma25Data[ma25Data.length - 1] || nowClose;
-    const currentBOLL = bollMiddleData[bollMiddleData.length - 1] || nowClose;
-    const currentMACD = macdData[macdData.length - 1] || 0;
-    const currentKDJ = kdjKData[kdjKData.length - 1] || 50;
-
-    document.getElementById('ma7').innerText = currentMA7.toFixed(2);
-    document.getElementById('ma25').innerText = currentMA25.toFixed(2);
-    document.getElementById('rsi').innerText = random(20, 80).toFixed(2);
-    document.getElementById('macd').innerText = currentMACD.toFixed(2);
-    document.getElementById('boll').innerText = currentBOLL.toFixed(2);
-    document.getElementById('kdj').innerText = currentKDJ.toFixed(2);
-
-    const option = {
-        backgroundColor: 'transparent',
-        grid: [
-            { top: 15, right: 50, bottom: 220, left: 60 },
-            { top: '70%', right: 50, bottom: 150, left: 60, height: 45 },
-            { top: '78%', right: 50, bottom: 80, left: 60, height: 45 },
-            { top: '86%', right: 50, bottom: 30, left: 60, height: 45 }
-        ],
-        dataZoom: [
-            { type: 'inside', xAxisIndex: [0, 1, 2, 3], start: 60, end: 100 },
-            { type: 'slider', xAxisIndex: [0, 1, 2, 3], bottom: 0, height: 22,
-              backgroundColor: 'rgba(10,10,10,0.6)', borderColor: '#2a2a2a',
-              handleStyle: { color: '#00ffff' }, fillerColor: 'rgba(0,255,255,0.12)' }
-        ],
-        xAxis: [
-            { type: 'category', data: xAxisData, gridIndex: 0,
-              axisLine: { lineStyle: { color: '#333' } },
-              axisLabel: { color: '#888', fontSize: 11 },
-              splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } } },
-            { type: 'category', data: xAxisData, gridIndex: 1, axisLine: { show: false }, axisLabel: { show: false } },
-            { type: 'category', data: xAxisData, gridIndex: 2, axisLine: { show: false }, axisLabel: { show: false } },
-            { type: 'category', data: xAxisData, gridIndex: 3, axisLine: { show: false }, axisLabel: { show: false } }
-        ],
-        yAxis: [
-            { type: 'value', gridIndex: 0, position: 'right', offset: 15, scale: true,
-              axisLabel: { color: '#888', fontSize: 11, formatter: v => v.toFixed(0) },
-              axisLine: { lineStyle: { color: '#333' } },
-              splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } } },
-            { type: 'value', gridIndex: 1, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false } },
-            { type: 'value', gridIndex: 2, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false }, scale: true },
-            { type: 'value', gridIndex: 3, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false }, min: 0, max: 100 }
-        ],
-        tooltip: {
-            trigger: 'axis', className: 'kline-tooltip',
-            axisPointer: { type: 'cross', lineStyle: { color: 'rgba(0,255,255,0.6)', width: 1, type: 'dashed' } },
-            backgroundColor: 'rgba(10,10,10,0.97)', borderColor: '#333', textStyle: { color: '#eee' }, padding: 12,
-            formatter(params) {
-                let tooltipHtml = `<div class="text-cyan-400 font-bold mb-1">时间:${params[0].axisValue}</div>`;
-                params.forEach(param => {
-                    if (param.seriesName === 'K线') {
-                        const d = param.data;
-                        tooltipHtml += `
-                        开: <span class="${d[1]>=d[0]?'text-red-400':'text-green-400'}">${d[0].toFixed(2)}</span><br>
-                        高: <span class="text-yellow-400">${d[3].toFixed(2)}</span><br>
-                        低: <span class="text-cyan-400">${d[2].toFixed(2)}</span><br>
-                        收: <span class="${d[1]>=d[0]?'text-red-400':'text-green-400'}">${d[1].toFixed(2)}</span><br>`;
-                    } else if (param.seriesName === '成交量') {
-                        tooltipHtml += `量: <span class="text-orange-400">${param.data.toLocaleString()}</span><br>`;
-                    } else if (param.data !== null) {
-                        tooltipHtml += `${param.seriesName}: <span class="text-white">${param.data.toFixed(2)}</span><br>`;
-                    }
-                });
-                return tooltipHtml;
+            let rsv = [];
+            for (let i = 0; i < klineData.length; i++) {
+                if (i < 8) { rsv.push(null); kdjKData.push(null); kdjDData.push(null); kdjJData.push(null); }
+                else {
+                    let highArr = []; let lowArr = [];
+                    for (let j = i - 8; j <= i; j++) { highArr.push(klineData[j][3]); lowArr.push(klineData[j][2]); }
+                    const highest = Math.max(...highArr); const lowest = Math.min(...lowArr); const close = klineData[i][1];
+                    rsv.push(((close - lowest) / (highest - lowest)) * 100);
+                    const k = (2 * (kdjKData[i - 1] || 50) + rsv[i]) / 3;
+                    const d = (2 * (kdjDData[i - 1] || 50) + k) / 3;
+                    const j = 3 * k - 2 * d;
+                    kdjKData.push(k); kdjDData.push(d); kdjJData.push(j);
+                }
             }
-        },
-        legend: {
-            data: ['K线', 'MA7', 'MA25', 'BOLL上轨', 'BOLL中轨', 'BOLL下轨', '成交量', 'DIF', 'DEA', 'MACD', 'K', 'D', 'J'],
-            textStyle: { color: '#888', fontSize: 10 },
-            top: 0,
-            right: 10
-        },
-        series: [
-            {
-                name: 'K线', type: 'candlestick', data: klineData,
-                itemStyle: { color: '#ef5350', color0: '#26a690', borderColor: '#ef5350', borderColor0: '#26a690' },
-                markPoint: {
-                    data: [{ type: 'max', valueDim: 'highest' }, { type: 'min', valueDim: 'lowest' }],
-                    itemStyle: { color: 'rgba(255,255,255,0)' },
-                    label: {
-                        formatter: (params) => params.value.toFixed(2),
-                        textStyle: { color: '#ffffff' }
+        }
+
+        function autoAddNewKline() {
+            const open = lastPrice + random(-50, 50);
+            const close = open + random(-40, 40);
+            const low = Math.min(open, close) - random(20, 60);
+            const high = Math.max(open, close) + random(20, 60);
+            const vol = Math.abs(close - open) * 60 + random(2000, 12000);
+            const lastIndex = parseInt(xAxisData[xAxisData.length - 1]) || 0;
+            xAxisData.push(String(lastIndex + 1));
+            klineData.push([open, close, low, high]);
+            volData.push(vol);
+            if (xAxisData.length > MAX_KLINE_COUNT) { xAxisData.shift(); klineData.shift(); volData.shift(); }
+            lastPrice = close;
+            calculateTechIndicators();
+            renderKline();
+        }
+
+        function renderKline() {
+            let maxP = -Infinity, minP = Infinity;
+            klineData.forEach(item => { maxP = Math.max(maxP, item[3]); minP = Math.min(minP, item[2]); });
+            const firstClose = klineData[0][1]; const nowClose = klineData[klineData.length - 1][1];
+            const chg = ((nowClose - firstClose) / firstClose * 100).toFixed(2);
+
+            document.getElementById('tv-price').innerText = nowClose.toFixed(2);
+            document.getElementById('tv-change').innerText = (chg >= 0 ? '+' : '') + chg + '%';
+            document.getElementById('tv-change').className = 'tv-value ' + (chg >= 0 ? 'text-red-400' : 'text-green-400');
+            document.getElementById('tv-high').innerText = maxP.toFixed(2);
+            document.getElementById('tv-low').innerText = minP.toFixed(2);
+            document.getElementById('tv-volume').innerText = (volData.reduce((a, b) => a + b, 0) / 1000).toFixed(1) + 'K';
+
+            const currentMA7 = ma7Data[ma7Data.length - 1] || nowClose;
+            const currentMA25 = ma25Data[ma25Data.length - 1] || nowClose;
+            const currentBOLL = bollMiddleData[bollMiddleData.length - 1] || nowClose;
+            const currentMACD = macdData[macdData.length - 1] || 0;
+            const currentKDJ = kdjKData[kdjKData.length - 1] || 50;
+
+            document.getElementById('ma7').innerText = currentMA7.toFixed(2);
+            document.getElementById('ma25').innerText = currentMA25.toFixed(2);
+            document.getElementById('rsi').innerText = random(20, 80).toFixed(2);
+            document.getElementById('macd').innerText = currentMACD.toFixed(2);
+            document.getElementById('boll').innerText = currentBOLL.toFixed(2);
+            document.getElementById('kdj').innerText = currentKDJ.toFixed(2);
+
+            const option = {
+                backgroundColor: 'transparent',
+                grid: [
+                    { top: 15, right: 50, bottom: 220, left: 60 },
+                    { top: '70%', right: 50, bottom: 150, left: 60, height: 45 },
+                    { top: '78%', right: 50, bottom: 80, left: 60, height: 45 },
+                    { top: '86%', right: 50, bottom: 30, left: 60, height: 45 }
+                ],
+                dataZoom: [
+                    { type: 'inside', xAxisIndex: [0, 1, 2, 3], start: 60, end: 100 },
+                    { type: 'slider', xAxisIndex: [0, 1, 2, 3], bottom: 0, height: 22, backgroundColor: 'rgba(10,10,10,0.6)', borderColor: '#2a2a2a', handleStyle: { color: '#00ffff' }, fillerColor: 'rgba(0,255,255,0.12)' }
+                ],
+                xAxis: [
+                    { type: 'category', data: xAxisData, gridIndex: 0, axisLine: { lineStyle: { color: '#333' } }, axisLabel: { color: '#888', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } } },
+                    { type: 'category', data: xAxisData, gridIndex: 1, axisLine: { show: false }, axisLabel: { show: false } },
+                    { type: 'category', data: xAxisData, gridIndex: 2, axisLine: { show: false }, axisLabel: { show: false } },
+                    { type: 'category', data: xAxisData, gridIndex: 3, axisLine: { show: false }, axisLabel: { show: false } }
+                ],
+                yAxis: [
+                    { type: 'value', gridIndex: 0, position: 'right', offset: 15, scale: true, axisLabel: { color: '#888', fontSize: 11, formatter: v => v.toFixed(0) }, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } } },
+                    { type: 'value', gridIndex: 1, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false } },
+                    { type: 'value', gridIndex: 2, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false }, scale: true },
+                    { type: 'value', gridIndex: 3, axisLabel: { color: '#888', fontSize: 10 }, splitLine: { show: false }, min: 0, max: 100 }
+                ],
+                tooltip: {
+                    trigger: 'axis', className: 'kline-tooltip',
+                    axisPointer: { type: 'cross', lineStyle: { color: 'rgba(0,255,255,0.6)', width: 1, type: 'dashed' } },
+                    backgroundColor: 'rgba(10,10,10,0.97)', borderColor: '#333', textStyle: { color: '#eee' }, padding: 12,
+                    formatter(params) {
+                        let tooltipHtml = `<div class="text-cyan-400 font-bold mb-1">时间:${params[0].axisValue}</div>`;
+                        params.forEach(param => {
+                            if (param.seriesName === 'K线') {
+                                const d = param.data;
+                                tooltipHtml += `开: <span class="${d[1]>=d[0]?'text-red-400':'text-green-400'}">${d[0].toFixed(2)}</span><br>
+                                高: <span class="text-yellow-400">${d[3].toFixed(2)}</span><br>
+                                低: <span class="text-cyan-400">${d[2].toFixed(2)}</span><br>
+                                收: <span class="${d[1]>=d[0]?'text-red-400':'text-green-400'}">${d[1].toFixed(2)}</span><br>`;
+                            } else if (param.seriesName === '成交量') {
+                                tooltipHtml += `量: <span class="text-orange-400">${param.data.toLocaleString()}</span><br>`;
+                            } else if (param.data !== null) {
+                                tooltipHtml += `${param.seriesName}: <span class="text-white">${param.data.toFixed(2)}</span><br>`;
+                            }
+                        });
+                        return tooltipHtml;
                     }
                 },
-                z: 2
-            },
-            { name: 'MA7', type: 'line', data: ma7Data, lineStyle: { color: '#4CAF50', width: 1.5, type: 'solid' }, symbol: 'none', z: 1 },
-            { name: 'MA25', type: 'line', data: ma25Data, lineStyle: { color: '#FF9800', width: 1.5, type: 'solid' }, symbol: 'none', z: 1 },
-            { name: 'BOLL上轨', type: 'line', data: bollUpperData, lineStyle: { color: '#F44336', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
-            { name: 'BOLL中轨', type: 'line', data: bollMiddleData, lineStyle: { color: '#9C27B0', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
-            { name: 'BOLL下轨', type: 'line', data: bollLowerData, lineStyle: { color: '#2196F3', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
-            {
-                name: '成交量', type: 'bar', data: volData, xAxisIndex: 1, yAxisIndex: 1,
-                itemStyle: {
-                    color: p => klineData[p.dataIndex][1] >= klineData[p.dataIndex][0]
-                        ? 'rgba(239,83,80,0.7)' : 'rgba(38,166,154,0.7)',
-                    borderColor: '#000'
+                legend: {
+                    data: ['K线', 'MA7', 'MA25', 'BOLL上轨', 'BOLL中轨', 'BOLL下轨', '成交量', 'DIF', 'DEA', 'MACD', 'K', 'D', 'J'],
+                    textStyle: { color: '#888', fontSize: 10 }, top: 0, right: 10
                 },
-                z: 0
-            },
-            { name: 'DIF', type: 'line', data: difData, xAxisIndex: 2, yAxisIndex: 2, lineStyle: { color: '#00ffff', width: 1.2 }, symbol: 'none', z: 1 },
-            { name: 'DEA', type: 'line', data: deaData, xAxisIndex: 2, yAxisIndex: 2, lineStyle: { color: '#ff00ff', width: 1.2 }, symbol: 'none', z: 1 },
-            {
-                name: 'MACD', type: 'bar', data: macdData, xAxisIndex: 2, yAxisIndex: 2,
-                itemStyle: {
-                    color: p => macdData[p.dataIndex] >= 0 ? 'rgba(0,255,255,0.6)' : 'rgba(255,0,255,0.6)',
-                    borderColor: '#000'
-                },
-                z: 0
-            },
-            { name: 'K', type: 'line', data: kdjKData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#ffff00', width: 1.2 }, symbol: 'none', z: 1 },
-            { name: 'D', type: 'line', data: kdjDData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#00ff00', width: 1.2 }, symbol: 'none', z: 1 },
-            { name: 'J', type: 'line', data: kdjJData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#ff0000', width: 1.2 }, symbol: 'none', z: 1 }
-        ]
-    };
-    mainKline.setOption(option, true);
-}
+                series: [
+                    {
+                        name: 'K线', type: 'candlestick', data: klineData,
+                        itemStyle: { color: '#ef5350', color0: '#26a690', borderColor: '#ef5350', borderColor0: '#26a690' },
+                        markPoint: {
+                            data: [{ type: 'max', valueDim: 'highest' }, { type: 'min', valueDim: 'lowest' }],
+                            itemStyle: { color: 'rgba(255,255,255,0)' },
+                            label: { formatter: (params) => params.value.toFixed(2), textStyle: { color: '#ffffff' } }
+                        },
+                        z: 2
+                    },
+                    { name: 'MA7', type: 'line', data: ma7Data, lineStyle: { color: '#4CAF50', width: 1.5, type: 'solid' }, symbol: 'none', z: 1 },
+                    { name: 'MA25', type: 'line', data: ma25Data, lineStyle: { color: '#FF9800', width: 1.5, type: 'solid' }, symbol: 'none', z: 1 },
+                    { name: 'BOLL上轨', type: 'line', data: bollUpperData, lineStyle: { color: '#F44336', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
+                    { name: 'BOLL中轨', type: 'line', data: bollMiddleData, lineStyle: { color: '#9C27B0', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
+                    { name: 'BOLL下轨', type: 'line', data: bollLowerData, lineStyle: { color: '#2196F3', width: 1, type: 'dashed' }, symbol: 'none', z: 1 },
+                    {
+                        name: '成交量', type: 'bar', data: volData, xAxisIndex: 1, yAxisIndex: 1,
+                        itemStyle: { color: p => klineData[p.dataIndex][1] >= klineData[p.dataIndex][0] ? 'rgba(239,83,80,0.7)' : 'rgba(38,166,154,0.7)', borderColor: '#000' },
+                        z: 0
+                    },
+                    { name: 'DIF', type: 'line', data: difData, xAxisIndex: 2, yAxisIndex: 2, lineStyle: { color: '#00ffff', width: 1.2 }, symbol: 'none', z: 1 },
+                    { name: 'DEA', type: 'line', data: deaData, xAxisIndex: 2, yAxisIndex: 2, lineStyle: { color: '#ff00ff', width: 1.2 }, symbol: 'none', z: 1 },
+                    {
+                        name: 'MACD', type: 'bar', data: macdData, xAxisIndex: 2, yAxisIndex: 2,
+                        itemStyle: { color: p => macdData[p.dataIndex] >= 0 ? 'rgba(0,255,255,0.6)' : 'rgba(255,0,255,0.6)', borderColor: '#000' },
+                        z: 0
+                    },
+                    { name: 'K', type: 'line', data: kdjKData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#ffff00', width: 1.2 }, symbol: 'none', z: 1 },
+                    { name: 'D', type: 'line', data: kdjDData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#00ff00', width: 1.2 }, symbol: 'none', z: 1 },
+                    { name: 'J', type: 'line', data: kdjJData, xAxisIndex: 3, yAxisIndex: 3, lineStyle: { color: '#ff0000', width: 1.2 }, symbol: 'none', z: 1 }
+                ]
+            };
+            mainKline.setOption(option, true);
+        }
 
         function generateResourceData() {
-            const resources = [
-                { name: '计算节点-01', cpu: random(15, 85), mem: random(40, 90), disk: random(20, 75), net: random(10, 95), gpuMem: random(30, 88) },
-                { name: '计算节点-02', cpu: random(10, 80), mem: random(35, 85), disk: random(15, 70), net: random(15, 90), gpuMem: random(25, 85) },
-                { name: '计算节点-03', cpu: random(20, 90), mem: random(45, 95), disk: random(25, 80), net: random(5, 85), gpuMem: random(35, 90) },
-                { name: '计算节点-04', cpu: random(12, 78), mem: random(38, 88), disk: random(18, 72), net: random(12, 88), gpuMem: random(28, 82) },
-                { name: '计算节点-05', cpu: random(18, 88), mem: random(42, 92), disk: random(22, 78), net: random(8, 82), gpuMem: random(32, 86) }
-            ];
+            const resources = [];
+            for (let i = 1; i <= 5; i++) {
+                resources.push({
+                    name: `计算节点-0${i}`,
+                    cpu: random(15, 90), mem: random(35, 95), disk: random(15, 80), net: random(10, 95), gpuMem: random(25, 90)
+                });
+            }
             return resources;
         }
 
         function initGaugeChart() {
-            const chartDom = document.getElementById('gauge-chart');
-            gaugeChart = echarts.init(chartDom);
-            
+            gaugeChart = echarts.init(document.getElementById('gauge-chart'));
             const resourceData = generateResourceData();
             const nodeNames = resourceData.map(item => item.name);
-            const cpuData = resourceData.map(item => item.cpu);
-            const memData = resourceData.map(item => item.mem);
-            const gpuMemData = resourceData.map(item => item.gpuMem);
-
             const option = {
                 backgroundColor: 'transparent',
-                tooltip: {
-                    trigger: 'axis',
-                    axisPointer: { type: 'shadow' },
-                    backgroundColor: 'rgba(17, 17, 17, 0.98)',
-                    borderColor: '#333',
-                    borderWidth: 1,
-                    textStyle: { color: '#e0e0e0', fontSize: 11 },
-                    formatter: function (params) {
-                        let res = `<div class="text-cyan-400">${params[0].axisValue}</div>`;
-                        params.forEach(param => {
-                            const color = param.color;
-                            res += `<div style="color:${color}">${param.seriesName}: ${param.value}%</div>`;
-                        });
-                        return res;
-                    }
-                },
-                legend: {
-                    data: ['CPU', 'MEM', 'VRAM'],
-                    textStyle: { color: '#888', fontSize: 10 },
-                    top: 0,
-                    left: 10
-                },
-                grid: {
-                    left: '10%',
-                    right: '5%',
-                    top: '20%',
-                    bottom: '5%',
-                    containLabel: true
-                },
-                xAxis: {
-                    type: 'category',
-                    data: nodeNames,
-                    axisLine: { lineStyle: { color: '#333' } },
-                    axisLabel: { color: '#888', fontSize: 10, rotate: 15 },
-                    splitLine: { show: false }
-                },
-                yAxis: {
-                    type: 'value',
-                    max: 100,
-                    axisLine: { lineStyle: { color: '#333' } },
-                    axisLabel: { color: '#888', fontSize: 10, formatter: '{value}%' },
-                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } }
-                },
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: 'rgba(17, 17, 17, 0.98)', borderColor: '#333', borderWidth: 1, textStyle: { color: '#e0e0e0', fontSize: 11 } },
+                legend: { data: ['CPU', 'MEM', 'VRAM'], textStyle: { color: '#888', fontSize: 10 }, top: 0, left: 10 },
+                grid: { left: '10%', right: '5%', top: '20%', bottom: '5%', containLabel: true },
+                xAxis: { type: 'category', data: nodeNames, axisLine: { lineStyle: { color: '#333' } }, axisLabel: { color: '#888', fontSize: 10, rotate: 15 }, splitLine: { show: false } },
+                yAxis: { type: 'value', max: 100, axisLine: { lineStyle: { color: '#333' } }, axisLabel: { color: '#888', fontSize: 10, formatter: '{value}%' }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } } },
                 series: [
-                    {
-                        name: 'CPU', type: 'bar', stack: 'total',
-                        emphasis: { focus: 'series' },
-                        itemStyle: { color: '#B63C02', borderColor: '#B63C02', borderWidth: 0.5 },
-                        data: cpuData, barWidth: '60%'
-                    },
-                    {
-                        name: 'MEM', type: 'bar', stack: 'total',
-                        emphasis: { focus: 'series' },
-                        itemStyle: { color: '#E8580C', borderColor: '#E8580C', borderWidth: 0.5 },
-                        data: memData
-                    },
-                    {
-                        name: 'VRAM', type: 'bar', stack: 'total',
-                        emphasis: { focus: 'series' },
-                        itemStyle: { color: '#FCDEBE', borderColor: '#FCDEBE', borderWidth: 0.5 },
-                        data: gpuMemData
-                    }
+                    { name: 'CPU', type: 'bar', stack: 'total', emphasis: { focus: 'series' }, itemStyle: { color: '#B63C02' }, data: resourceData.map(i => i.cpu), barWidth: '60%' },
+                    { name: 'MEM', type: 'bar', stack: 'total', emphasis: { focus: 'series' }, itemStyle: { color: '#E8580C' }, data: resourceData.map(i => i.mem) },
+                    { name: 'VRAM', type: 'bar', stack: 'total', emphasis: { focus: 'series' }, itemStyle: { color: '#FCDEBE' }, data: resourceData.map(i => i.gpuMem) }
                 ]
             };
             gaugeChart.setOption(option);
@@ -1185,22 +694,17 @@ function renderKline() {
 
         function updateGauge() {
             const resourceData = generateResourceData();
-            const cpuData = resourceData.map(item => item.cpu);
-            const memData = resourceData.map(item => item.mem);
-            const gpuMemData = resourceData.map(item => item.gpuMem);
-            
             gaugeChart.setOption({
                 series: [
-                    { name: 'CPU', data: cpuData },
-                    { name: 'MEM', data: memData },
-                    { name: 'VRAM', data: gpuMemData }
+                    { data: resourceData.map(i => i.cpu) },
+                    { data: resourceData.map(i => i.mem) },
+                    { data: resourceData.map(i => i.gpuMem) }
                 ]
             });
         }
 
         function updateHeatmap(){
-            const d=[];
-            for(let i=0;i<20;i++)for(let j=0;j<20;j++)d.push([i,j,random(0,100)]);
+            const d=[]; for(let i=0;i<20;i++)for(let j=0;j<20;j++)d.push([i,j,random(0,100)]);
             const opt={
                 backgroundColor:'transparent',grid:{top:10,right:10,bottom:10,left:10},
                 xAxis:{type:'category',axisLine:{show:false},axisLabel:{show:false}},
@@ -1212,14 +716,11 @@ function renderKline() {
         }
 
         function updateScatter(){
-            const d=[];
-            for(let i=0;i<200;i++)d.push([random(-50,50),random(-50,50),random(0,100)]);
-            const opt={
-                backgroundColor:'transparent',
+            const d=[]; for(let i=0;i<200;i++) d.push([random(-50,50),random(-50,50),random(0,100)]);
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'},splitLine:{lineStyle:{color:'#111'}}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'},splitLine:{lineStyle:{color:'#111'}}},
-                series:[{
-                    type:'scatter',data:d,symbolSize:d=>Math.abs(d[2])/5,
+                series:[{ type:'scatter',data:d,symbolSize:d=>Math.abs(d[2])/5,
                     itemStyle:{color:p=>['#00ffff','#ff00ff','#ffff00','#00ff00','#ff6600'][p.dataIndex%5],opacity:0.7}
                 }]
             };
@@ -1227,15 +728,12 @@ function renderKline() {
         }
 
         function updateBubble(){
-            const d=[];
-            for(let i=0;i<50;i++)d.push([random(10,100),random(10,100),random(5,100),randomInt(0,100)]);
-            const opt={
-                backgroundColor:'transparent',
+            const d=[]; for(let i=0;i<50;i++) d.push([random(10,100),random(10,100),random(5,100),randomInt(0,100)]);
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'}},
                 visualMap:{min:0,max:100,inRange:{color:['#00ffff','#ff00ff','#ffff00']}},
-                series:[{
-                    type:'scatter',data:d,symbolSize:d=>d[2],
+                series:[{ type:'scatter',data:d,symbolSize:d=>d[2],
                     emphasis:{focus:'series',label:{show:true,formatter:p=>p.data[3],position:'top'}},
                     itemStyle:{shadowBlur:10,shadowColor:'rgba(0,255,255,0.3)'}
                 }]
@@ -1258,7 +756,6 @@ function renderKline() {
                 '乌鲁木齐': [87.68, 43.77], '台北': [121.50, 25.05], '香港': [114.17, 22.28],
                 '澳门': [113.54, 22.19]
             };
-
             const fixedLines = [
                 { coords: [provinceCapitals['北京'], provinceCapitals['上海']] },
                 { coords: [provinceCapitals['北京'], provinceCapitals['广州']] },
@@ -1301,41 +798,24 @@ function renderKline() {
                 { coords: [provinceCapitals['上海'], provinceCapitals['呼和浩特']] },
                 { coords: [provinceCapitals['合肥'], provinceCapitals['南京']] }
             ];
-
-            const getRandomColor = () => {
-                const colors = ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff6600', '#ff0066', '#6600ff'];
-                return colors[randomInt(0, colors.length)];
-            };
+            const getRandomColor = () => ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff6600', '#ff0066', '#6600ff'][randomInt(0, 7)];
             const lineColor = getRandomColor();
-
             const opt = {
                 backgroundColor: 'transparent',
-                geo: {
-                    map: 'china', roam: false, zoom: 1.2,
-                    itemStyle: { color: '#050505', borderColor: '#1a1a1a' },
-                    emphasis: { itemStyle: { color: '#111' } }
-                },
-                series: [
-                    {
-                        type: 'lines',
-                        coordinateSystem: 'geo',
-                        data: fixedLines,
-                        lineStyle: { color: lineColor, width: 0.2, opacity: 0.8, curveness: 0.2 },
-                        symbol: ['circle', 'circle'],
-                        symbolSize: [3, 3],
-                        symbolColor: '#ffffff',
-                        effect: { show: true, period: random(2, 4), trailLength: 0.1, color: '#ffffff', symbolSize: 2 }
-                    }
-                ]
+                geo: { map: 'china', roam: false, zoom: 1.2, itemStyle: { color: '#050505', borderColor: '#1a1a1a' }, emphasis: { itemStyle: { color: '#111' } } },
+                series: [{
+                    type: 'lines', coordinateSystem: 'geo', data: fixedLines,
+                    lineStyle: { color: lineColor, width: 0.2, opacity: 0.8, curveness: 0.2 },
+                    symbol: ['circle', 'circle'], symbolSize: [3, 3], symbolColor: '#ffffff',
+                    effect: { show: true, period: random(2, 4), trailLength: 0.1, color: '#ffffff', symbolSize: 2 }
+                }]
             };
             mapChart.setOption(opt);
         }
 
         function updateBox(){
-            const d=[];
-            for(let i=0;i<5;i++){let a=[];for(let j=0;j<100;j++)a.push(random(20,80));d.push(a);}
-            const opt={
-                backgroundColor:'transparent',
+            const d=[]; for(let i=0;i<5;i++){let a=[];for(let j=0;j<100;j++)a.push(random(20,80));d.push(a);}
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'category',data:['DIM-1','DIM-2','DIM-3','DIM-4','DIM-5'],axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888',fontSize:10}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'},splitLine:{lineStyle:{color:'#111'}}},
                 series:[{type:'boxplot',data:d,itemStyle:{color:'#00ffff',color0:'#ff00ff',borderColor:'#00ffff',borderColor0:'#ff00ff'}}]
@@ -1345,41 +825,39 @@ function renderKline() {
 
         function updateLine(){
             const d=[];for(let i=0;i<50;i++)d.push(random(50,150));
-            const opt={
-                backgroundColor:'transparent',
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'category',data:Array.from({length:50},(_,i)=>i),axisLine:{lineStyle:{color:'#333'}},axisLabel:{show:false}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{show:false},splitLine:{lineStyle:{color:'#111'}}},
-                series:[{
-                    type:'line',data:d,smooth:true,symbol:'none',lineStyle:{color:'#00ff00',width:2},
+                series:[{ type:'line',data:d,smooth:true,symbol:'none',lineStyle:{color:'#00ff00',width:2},
                     areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(0,255,0,0.3)'},{offset:1,color:'rgba(0,255,0,0)'}]}}
                 }]
             };
             lineChart.setOption(opt);
         }
+
         function updateJitter(){
             const d=[];for(let i=0;i<150;i++)d.push([randomInt(0,6),random(0,100)]);
-            const opt={
-                backgroundColor:'transparent',
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'}},
                 series:[{type:'scatter',data:d,symbolSize:4,itemStyle:{color:'#ff00ff',opacity:0.7}}]
             };
             jitterChart.setOption(opt);
         }
+
         function updateCount(){
-            const opt={
-                backgroundColor:'transparent',
+            const opt={ backgroundColor:'transparent',
                 xAxis:{type:'category',data:['D1','D2','D3','D4','D5'],axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'}},
                 yAxis:{type:'value',axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888'},splitLine:{lineStyle:{color:'#111'}}},
                 series:[{type:'bar',data:[randomInt(100,500),randomInt(100,500),randomInt(100,500),randomInt(100,500),randomInt(100,500)],itemStyle:{color:()=>['#00ffff','#ff00ff','#ffff00','#00ff00','#ff6600'][randomInt(0,5)]}}]
             };
             countChart.setOption(opt);
         }
+
         function updateMatrixChart(){
             const d=[],names=[];
             for(let i=0;i<15;i++){names.push('FEAT-'+i);for(let j=0;j<15;j++)d.push([i,j,random(-1,1).toFixed(2)]);}
-            const opt={
-                backgroundColor:'transparent',grid:{top:40,right:40,bottom:40,left:60},
+            const opt={ backgroundColor:'transparent',grid:{top:40,right:40,bottom:40,left:60},
                 xAxis:{type:'category',data:names,axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888',fontSize:10}},
                 yAxis:{type:'category',data:names,axisLine:{lineStyle:{color:'#333'}},axisLabel:{color:'#888',fontSize:10}},
                 visualMap:{min:-1,max:1,calculable:true,text:['高相关','低相关'],textStyle:{color:'#888'},inRange:{color:['#0000ff','#00ffff','#ffffff','#ffff00','#ff0000']}},
@@ -1389,7 +867,6 @@ function renderKline() {
         }
     </script>
 
-    <!-- ================= 真实行情 + 情绪指标 + 板块异动 ================= -->
     <script>
     (function () {
       "use strict";
@@ -1403,17 +880,15 @@ function renderKline() {
         { secid: "1.000852", name: "中证1000", code: "000852" }
       ];
 
+      /* 追加 f7（振幅）、f8（换手率）、f10（量比），用于情绪面板 */
       const EM_ULIST =
         "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=" +
         INDICES.map(i => i.secid).join(",") +
-        "&fields=f2,f3,f4,f6,f12,f13,f14,f18,f124";
+        "&fields=f2,f3,f4,f6,f7,f8,f10,f12,f13,f14,f18,f124,f104,f105,f106";
 
       const EM_SECTOR =
         "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2" +
         "&fid=f3&fs=m:90+t:2&fields=f12,f14,f3,f2,f104,f105,f140";
-
-      const PUSH2EX = "https://push2ex.eastmoney.com";
-      const ZTB_UT  = "7eea3edcaed734bea9cbfc24409ed989";
 
       const INTERVAL_TRADING = 5000;
       const INTERVAL_CLOSED  = 30000;
@@ -1422,20 +897,23 @@ function renderKline() {
       let latestIndices = {};
       let latestBreadth = { up: 0, down: 0, flat: 0 };
       let latestSectors = [];
-      let latestEco = { zt: 0, dt: 0, zb: 0, maxLianban: 0, yztAvg: null };
-      let latestTurnover = null;
+      /* 替代后的情绪指标，全部来自 ulist / clist 稳定接口 */
+      let latestEco = {
+        up: 0, down: 0, flat: 0,
+        turnover: null,
+        sectorRatio: null,
+        amplitude: null, turnoverRate: null,
+        volumeRatio: null
+      };
       let quoteTimestamp = null;
       let refreshTimer = null;
       let isFetching = false;
       let consecutiveFailures = 0;
 
-      /* 缓存上次推演结果，用于 resize 时无跳动重绘 */
       let lastFcData = null;
       let fcResizeTimer = null;
 
       const $ = id => document.getElementById(id);
-
-      function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
       function getSession() {
         const now = new Date();
@@ -1483,10 +961,7 @@ function renderKline() {
         return yi.toFixed(0) + " <small>亿</small>";
       }
 
-      /* ================= 指数行情 ================= */
       async function fetchIndices() {
-        latestTurnover = null;
-
         const res = await fetch(EM_ULIST, { cache: "no-store" });
         if (!res.ok) throw new Error("指数接口 HTTP " + res.status);
         const json = await res.json();
@@ -1498,33 +973,53 @@ function renderKline() {
         list.forEach(item => {
           const code = String(item.f12 || "");
           map[code] = {
-            code,
-            name: item.f14 || code,
+            code, name: item.f14 || code,
             price: item.f2 === "-" ? null : Number(item.f2),
             pct:   item.f3 === "-" ? null : Number(item.f3),
             amt:   item.f4 === "-" ? null : Number(item.f4),
             turnover: item.f6 === "-" ? null : Number(item.f6),
+            amplitude: item.f7 === "-" ? null : Number(item.f7),
+            turnoverRate: item.f8 === "-" ? null : Number(item.f8),
+            volumeRatio: item.f10 === "-" ? null : Number(item.f10),
+            up: item.f104 === "-" || item.f104 === undefined ? null : Number(item.f104),
+            down: item.f105 === "-" || item.f105 === undefined ? null : Number(item.f105),
+            flat: item.f106 === "-" || item.f106 === undefined ? null : Number(item.f106),
             prevClose: item.f18 === "-" ? null : Number(item.f18),
             ts: item.f124 ? Number(item.f124) : null
           };
         });
 
         latestIndices = {};
-        INDICES.forEach(idx => {
-          if (map[idx.code]) latestIndices[idx.secid] = { ...map[idx.code], ...idx };
-        });
+        INDICES.forEach(idx => { if (map[idx.code]) latestIndices[idx.secid] = { ...map[idx.code], ...idx }; });
 
+        /* 全市场涨跌家数：优先从深证成指（0.399001）取，
+           其 f104/f105/f106 覆盖深市；上证综指覆盖沪市。
+           更稳妥的做法是分别取 SH + SZ 汇总，这里两者都取。 */
         const sh = latestIndices["1.000001"];
         const sz = latestIndices["0.399001"];
-        if (sh && sh.turnover && sz && sz.turnover) {
-          latestTurnover = (sh.turnover + sz.turnover) / 1e8;
+        if (sh || sz) {
+          const up = (sh?.up || 0) + (sz?.up || 0);
+          const down = (sh?.down || 0) + (sz?.down || 0);
+          const flat = (sh?.flat || 0) + (sz?.flat || 0);
+          latestBreadth = { up, down, flat };
         }
+
+        /* 两市成交额 */
+        if (sh && sh.turnover && sz && sz.turnover) {
+          latestEco.turnover = (sh.turnover + sz.turnover) / 1e8;
+        } else {
+          latestEco.turnover = null;
+        }
+
+        /* 上证振幅 / 换手 / 量比 */
+        latestEco.amplitude = sh && sh.amplitude !== null ? sh.amplitude : null;
+        latestEco.turnoverRate = sh && sh.turnoverRate !== null ? sh.turnoverRate : null;
+        latestEco.volumeRatio = sh && sh.volumeRatio !== null ? sh.volumeRatio : null;
 
         const tsList = Object.values(latestIndices).map(x => x.ts).filter(Boolean);
         if (tsList.length) quoteTimestamp = Math.max(...tsList);
       }
 
-      /* ================= 板块 ================= */
       async function fetchSectors() {
         const res = await fetch(EM_SECTOR, { cache: "no-store" });
         if (!res.ok) throw new Error("板块接口 HTTP " + res.status);
@@ -1535,104 +1030,32 @@ function renderKline() {
         const list = Array.isArray(diff) ? diff : Object.values(diff);
         latestSectors = list
           .map(it => ({
-            code: it.f12,
-            name: it.f14 || "--",
+            code: it.f12, name: it.f14 || "--",
             pct: it.f3 === "-" ? null : Number(it.f3),
-            up: Number(it.f104) || 0,
-            down: Number(it.f105) || 0
+            up: Number(it.f104) || 0, down: Number(it.f105) || 0
           }))
           .filter(s => s.pct !== null)
           .sort((a, b) => b.pct - a.pct);
+
+        /* 行业板块涨跌比：用板块的 f104/f105 汇总 */
+        let sUp = 0, sDown = 0;
+        latestSectors.forEach(s => { sUp += s.up; sDown += s.down; });
+        if (sUp + sDown > 0) {
+          latestEco.sectorRatio = { up: sUp, down: sDown, ratio: sDown > 0 ? sUp / sDown : 99 };
+        } else {
+          latestEco.sectorRatio = null;
+        }
       }
 
-      /* ================= 涨跌家数 ================= */
-      async function fetchBreadth() {
-        const ts = Date.now();
-        const res = await fetch(
-          `${PUSH2EX}/getTopicZDFenBu?ut=${ZTB_UT}&dpt=wz.ztzt&_=${ts}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error("涨跌分布接口 HTTP " + res.status);
-        const json = await res.json();
-        const raw = json && json.data && json.data.fenbu;
-        let buckets = {};
-        if (Array.isArray(raw)) raw.forEach(o => Object.assign(buckets, o));
-        else if (raw && typeof raw === "object") buckets = raw;
-
-        let up = 0, down = 0, flat = 0;
-        Object.keys(buckets).forEach(k => {
-          const b = Number(k), c = Number(buckets[k]);
-          if (!Number.isFinite(b) || !Number.isFinite(c)) return;
-          if (b > 0) up += c;
-          else if (b < 0) down += c;
-          else flat += c;
-        });
-        latestBreadth = { up, down, flat };
+      /* 不再请求 push2ex，情绪指标全部由 ulist / clist 派生 */
+      function fetchEcosystem() {
+        latestEco.up = latestBreadth.up;
+        latestEco.down = latestBreadth.down;
+        latestEco.flat = latestBreadth.flat;
       }
 
-      /* ================= 涨停 / 跌停 / 炸板 / 连板 / 昨日涨停 ================= */
-      async function fetchEcosystem() {
-        const ts = Date.now();
-        const common = `ut=${ZTB_UT}&dpt=wz.ztzt&_=${ts}`;
-
-        const [ztR, dtR, zbR, yztR] = await Promise.all([
-          fetch(`${PUSH2EX}/getTopicZTPool?${common}&Pageindex=0&pagesize=200`, { cache: "no-store" }).catch(() => null),
-          fetch(`${PUSH2EX}/getTopicDTPool?${common}&Pageindex=0&pagesize=1`,   { cache: "no-store" }).catch(() => null),
-          fetch(`${PUSH2EX}/getTopicZBPool?${common}&Pageindex=0&pagesize=1`,   { cache: "no-store" }).catch(() => null),
-          fetch(`${PUSH2EX}/getYesterdayZTPool?${common}&Pageindex=0&pagesize=200`, { cache: "no-store" }).catch(() => null)
-        ]);
-
-        let zt = 0, maxLianban = 0;
-        if (ztR && ztR.ok) {
-          try {
-            const j = await ztR.json();
-            zt = Number(j && j.data && j.data.tc) || 0;
-            const pool = (j && j.data && j.data.pool) || [];
-            pool.forEach(item => {
-              const ct = Number((item.zttj || {}).ct) || 0;
-              if (ct > maxLianban) maxLianban = ct;
-            });
-          } catch (e) { /* ignore */ }
-        }
-
-        let dt = 0;
-        if (dtR && dtR.ok) {
-          try {
-            const j = await dtR.json();
-            dt = Number(j && j.data && j.data.tc) || 0;
-          } catch (e) { /* ignore */ }
-        }
-
-        let zb = 0;
-        if (zbR && zbR.ok) {
-          try {
-            const j = await zbR.json();
-            zb = Number(j && j.data && j.data.tc) || 0;
-          } catch (e) { /* ignore */ }
-        }
-
-        let yztAvg = null;
-        if (yztR && yztR.ok) {
-          try {
-            const j = await yztR.json();
-            const pool = (j && j.data && j.data.pool) || [];
-            const pcts = pool.map(item => {
-              const v = item.zdp !== undefined ? item.zdp :
-                        item.pct_change !== undefined ? item.pct_change :
-                        item.zdf !== undefined ? item.zdf : null;
-              return v === null ? null : Number(v);
-            }).filter(v => v !== null && !isNaN(v));
-            if (pcts.length) yztAvg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
-          } catch (e) { /* ignore */ }
-        }
-
-        latestEco = { zt, dt, zb, maxLianban, yztAvg };
-      }
-
-      /* ================= 渲染：指数卡片 ================= */
       function initIndexCards() {
-        const grid = $("index-grid");
-        grid.innerHTML = INDICES.map(idx => `
+        $("index-grid").innerHTML = INDICES.map(idx => `
           <div class="idx-card flat" id="idx-${idx.code}">
             <div class="idx-name"><span>${idx.name}</span><span class="idx-code">${idx.code}</span></div>
             <div class="idx-price flat" data-role="price">--</div>
@@ -1651,90 +1074,76 @@ function renderKline() {
           if (!card) return;
           const d = latestIndices[idx.secid];
           const c = d && d.pct !== null && d.pct !== undefined && !isNaN(d.pct)
-            ? (d.pct > 0 ? "up" : d.pct < 0 ? "down" : "flat")
-            : "flat";
-
+            ? (d.pct > 0 ? "up" : d.pct < 0 ? "down" : "flat") : "flat";
           card.className = "idx-card " + c;
-
           const priceEl = card.querySelector('[data-role="price"]');
-          const pctEl   = card.querySelector('[data-role="pct"]');
-          const amtEl   = card.querySelector('[data-role="amt"]');
-          const barEl   = card.querySelector('[data-role="bar"]');
-
+          const pctEl = card.querySelector('[data-role="pct"]');
+          const amtEl = card.querySelector('[data-role="amt"]');
+          const barEl = card.querySelector('[data-role="bar"]');
           priceEl.className = "idx-price " + c;
           priceEl.textContent = d && d.price !== null ? fmt(d.price) : "--";
-
           pctEl.className = "idx-pct " + c;
           pctEl.textContent = d && d.pct !== null ? fmtSigned(d.pct) + "%" : "--";
-
           amtEl.textContent = d && d.amt !== null ? fmtSigned(d.amt) : "";
-
           const w = d && d.pct !== null ? Math.min(100, Math.abs(d.pct) * 18 + 8) : 0;
           barEl.style.width = w + "%";
           barEl.style.background = c === "up" ? "#ef5350" : c === "down" ? "#26a690" : "#333";
         });
       }
 
-      /* ================= 渲染：情绪 / 生态指标条 ================= */
       function renderEcosystem() {
-        const { zt, dt, zb, maxLianban, yztAvg } = latestEco;
+        /* 1. 全市场涨跌家数 */
+        $("senti-up").textContent = latestEco.up || "--";
+        $("senti-down").textContent = latestEco.down || "--";
+        $("senti-flat").textContent = latestEco.flat || "--";
 
+        /* 2. 两市成交额 */
         const tv = $("senti-turnover");
-        if (tv) tv.innerHTML = fmtTurnover(latestTurnover);
+        if (tv) tv.innerHTML = fmtTurnover(latestEco.turnover);
         const tbar = $("senti-turnover-bar");
         if (tbar) {
-          if (latestTurnover !== null) {
-            const w = Math.min(100, (latestTurnover / 20000) * 100);
+          if (latestEco.turnover !== null) {
+            const w = Math.min(100, (latestEco.turnover / 20000) * 100);
             tbar.style.width = w + "%";
-            tbar.style.background = latestTurnover >= 15000 ? "#ef5350" : "#00ffff";
-          } else {
-            tbar.style.width = "0%";
-          }
+            tbar.style.background = latestEco.turnover >= 15000 ? "#ef5350" : "#00ffff";
+          } else tbar.style.width = "0%";
         }
 
-        const ztEl = $("senti-zt");
-        const dtEl = $("senti-dt");
-        if (ztEl) { ztEl.textContent = zt; flash(ztEl); }
-        if (dtEl) { dtEl.textContent = dt; flash(dtEl); }
-
-        const zbEl = $("senti-zb");
-        const zbBar = $("senti-zb-bar");
-        if (zbEl) {
-          const denom = zt + zb;
-          if (denom > 0) {
-            const rate = (zb / denom) * 100;
-            zbEl.textContent = rate.toFixed(1) + "%";
-            zbEl.className = "v " + (rate > 30 ? "up" : rate > 18 ? "" : "down");
-            if (zbBar) {
-              zbBar.style.width = Math.min(100, rate) + "%";
-              zbBar.style.background = rate > 30 ? "#ef5350" : rate > 18 ? "#ff9800" : "#26a690";
+        /* 3. 行业板块涨跌比 */
+        const srEl = $("senti-sector-ratio");
+        const srBar = $("senti-sector-bar");
+        if (srEl) {
+          if (latestEco.sectorRatio && (latestEco.sectorRatio.up + latestEco.sectorRatio.down > 0)) {
+            const { up, down, ratio } = latestEco.sectorRatio;
+            srEl.textContent = ratio.toFixed(2);
+            srEl.className = "v " + (ratio > 1 ? "up" : ratio < 1 ? "down" : "");
+            if (srBar) {
+              const total = up + down;
+              srBar.style.width = Math.min(100, (up / total) * 100) + "%";
+              srBar.style.background = ratio > 1 ? "#ef5350" : "#26a690";
             }
           } else {
-            zbEl.textContent = "--";
-            zbEl.className = "v";
-            if (zbBar) zbBar.style.width = "0%";
+            srEl.textContent = "--"; srEl.className = "v";
+            if (srBar) srBar.style.width = "0%";
           }
         }
 
-        const lbEl = $("senti-lianban");
-        if (lbEl) {
-          lbEl.innerHTML = maxLianban > 0 ? maxLianban + ' <small>板</small>' : "--";
-          lbEl.className = "v";
-        }
+        /* 4. 上证振幅 / 换手 */
+        const ampEl = $("senti-amplitude");
+        const trEl = $("senti-turnover-rate");
+        if (ampEl) ampEl.textContent = latestEco.amplitude !== null ? fmt(latestEco.amplitude) : "--";
+        if (trEl) trEl.textContent = latestEco.turnoverRate !== null ? fmt(latestEco.turnoverRate) : "--";
 
-        const yztEl = $("senti-yzt");
-        if (yztEl) {
-          if (yztAvg !== null) {
-            yztEl.textContent = fmtSigned(yztAvg) + "%";
-            yztEl.className = "v " + (yztAvg > 0 ? "up" : yztAvg < 0 ? "down" : "");
-          } else {
-            yztEl.textContent = "--";
-            yztEl.className = "v";
-          }
+        /* 5. 上证量比 */
+        const vrEl = $("senti-volume-ratio");
+        if (vrEl) {
+          vrEl.textContent = latestEco.volumeRatio !== null ? fmt(latestEco.volumeRatio) : "--";
+          vrEl.className = "v " + (latestEco.volumeRatio !== null
+            ? (latestEco.volumeRatio > 1.2 ? "up" : latestEco.volumeRatio < 0.8 ? "down" : "")
+            : "");
         }
       }
 
-      /* ================= 渲染：板块异动 ================= */
       function isAnomaly(sector) {
         if (sector.pct === null) return null;
         if (Math.abs(sector.pct) < 1.8) return null;
@@ -1758,20 +1167,17 @@ function renderKline() {
           const c = clsOf(s.pct);
           const anomaly = isAnomaly(s);
           const badge = anomaly
-            ? `<span class="anomaly-badge anomaly-${anomaly}">${anomaly === "up" ? "↑异动" : "↓异动"}</span>`
-            : "";
+            ? `<span class="anomaly-badge anomaly-${anomaly}">${anomaly === "up" ? "↑异动" : "↓异动"}</span>` : "";
           return `
             <div class="sector-row">
               <div class="sector-rank">${i + 1}</div>
               <div class="sector-name">${s.name}${badge}</div>
               <div class="sector-pct ${c}">${fmtSigned(s.pct)}%</div>
               <div class="sector-breadth">${s.up} / ${s.down}</div>
-            </div>
-          `;
+            </div>`;
         }).join("");
       }
 
-      /* ================= 渲染：盘中推演 ================= */
       function normalRandom() {
         let u = 0, v = 0;
         while (u === 0) u = Math.random();
@@ -1784,25 +1190,15 @@ function renderKline() {
         const topSectors = latestSectors.slice(0, 20);
         const sectorUp = topSectors.filter(s => s.pct > 0).length;
         const sectorBreadth = topSectors.length ? sectorUp / topSectors.length : 0.5;
-
         const rawDrift = (ratio - 1) * 0.0009 + (sectorBreadth - 0.5) * 0.0016;
         const drift = Math.max(-0.0022, Math.min(0.0022, rawDrift));
-
-        const absPcts = Object.values(latestIndices)
-          .map(d => (d.pct !== null ? Math.abs(d.pct) / 100 : null))
-          .filter(Boolean);
-        const medAbs = absPcts.length
-          ? absPcts.sort((a, b) => a - b)[Math.floor(absPcts.length / 2)]
-          : 0.006;
+        const absPcts = Object.values(latestIndices).map(d => (d.pct !== null ? Math.abs(d.pct) / 100 : null)).filter(Boolean);
+        const medAbs = absPcts.length ? absPcts.sort((a, b) => a - b)[Math.floor(absPcts.length / 2)] : 0.006;
         const sigma = Math.max(0.0035, Math.min(0.018, medAbs * 1.6));
-
         const STEPS = 48, PATHS = 200, dt = 1 / STEPS;
-        const paths = [], medians = new Array(STEPS + 1),
-              bandLow = [], bandHigh = [];
-
+        const paths = [], medians = new Array(STEPS + 1), bandLow = [], bandHigh = [];
         for (let p = 0; p < PATHS; p++) {
-          let s = spot;
-          const path = [s];
+          let s = spot; const path = [s];
           for (let t = 1; t <= STEPS; t++) {
             const shock = sigma * Math.sqrt(dt) * normalRandom();
             s = s * Math.exp((drift - 0.5 * sigma * sigma) * dt + shock);
@@ -1810,62 +1206,47 @@ function renderKline() {
           }
           paths.push(path);
         }
-
         for (let t = 0; t <= STEPS; t++) {
           const vals = paths.map(p => p[t]).sort((a, b) => a - b);
-          medians[t]  = vals[Math.floor(vals.length * 0.5)];
-          bandLow[t]  = vals[Math.floor(vals.length * 0.10)];
+          medians[t] = vals[Math.floor(vals.length * 0.5)];
+          bandLow[t] = vals[Math.floor(vals.length * 0.10)];
           bandHigh[t] = vals[Math.floor(vals.length * 0.90)];
         }
-
         const ends = paths.map(p => p[STEPS]).sort((a, b) => a - b);
         const endMed = ends[Math.floor(ends.length * 0.5)];
         const endP10 = ends[Math.floor(ends.length * 0.10)];
         const endP90 = ends[Math.floor(ends.length * 0.90)];
-
         const endPct = (endMed - spot) / spot;
         let verdict, verdictCls;
         if (endPct > 0.0012)       { verdict = "偏多推演"; verdictCls = "up"; }
         else if (endPct < -0.0012) { verdict = "偏空推演"; verdictCls = "down"; }
         else                       { verdict = "震荡推演"; verdictCls = "flat"; }
-
-        return {
-          spot, drift, sigma, medians, bandLow, bandHigh,
-          endMed, endP10, endP90, verdict, verdictCls,
-          steps: STEPS,
-          upProb: ends.filter(e => e > spot).length / ends.length
-        };
+        return { spot, drift, sigma, medians, bandLow, bandHigh, endMed, endP10, endP90, verdict, verdictCls, steps: STEPS, upProb: ends.filter(e => e > spot).length / ends.length };
       }
 
-      /* 将 SVG viewBox 与容器像素尺寸对齐，避免非等比缩放导致圆点被拉成椭圆 */
       function drawForecast(fc, spot, prevClose) {
         const svg = $("forecast-chart");
         const wrap = svg.parentElement;
         const W = Math.max(300, Math.round(wrap.clientWidth)  || 800);
         const H = Math.max(180, Math.round(wrap.clientHeight) || 230);
-
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-
         const PAD_L = 8, PAD_R = 8, PAD_T = 16, PAD_B = 18;
         const allVals = [...fc.bandLow, ...fc.bandHigh, spot];
         let minV = Math.min(...allVals), maxV = Math.max(...allVals);
         const span = maxV - minV || 1;
         minV -= span * 0.08; maxV += span * 0.08;
-
         const xOf = t => PAD_L + (t / fc.steps) * (W - PAD_L - PAD_R);
         const yOf = v => PAD_T + (1 - (v - minV) / (maxV - minV)) * (H - PAD_T - PAD_B);
-
         const gridLines = $("gridLines");
         gridLines.innerHTML = "";
         for (let i = 0; i <= 3; i++) {
           const y = PAD_T + (i / 3) * (H - PAD_T - PAD_B);
           const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
           line.setAttribute("x1", PAD_L); line.setAttribute("x2", W - PAD_R);
-          line.setAttribute("y1", y);     line.setAttribute("y2", y);
+          line.setAttribute("y1", y); line.setAttribute("y2", y);
           gridLines.appendChild(line);
         }
-
         const openPrice = prevClose * (1 + (Math.random() - 0.5) * 0.002);
         const realPts = [];
         const realSteps = Math.max(6, Math.floor(fc.steps * 0.38));
@@ -1875,19 +1256,14 @@ function renderKline() {
           const noise = (Math.random() - 0.5) * spot * 0.0009 * Math.sin(frac * Math.PI);
           realPts.push([xOf(i * fc.steps / realSteps), yOf(base + noise)]);
         }
-        $("realPath").setAttribute("d",
-          realPts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
-
+        $("realPath").setAttribute("d", realPts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
         const fcPts = fc.medians.map((v, t) => [xOf(t), yOf(v)]);
-        $("forecastPath").setAttribute("d",
-          fcPts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
-
+        $("forecastPath").setAttribute("d", fcPts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
         const highPts = fc.bandHigh.map((v, t) => [xOf(t), yOf(v)]);
         const lowPtsRev = fc.bandLow.map((v, t) => [xOf(t), yOf(v)]).reverse();
         $("confBand").setAttribute("d",
           highPts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")
           + " L" + lowPtsRev.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L") + " Z");
-
         $("nowDot").setAttribute("cx", realPts[realPts.length - 1][0]);
         $("nowDot").setAttribute("cy", realPts[realPts.length - 1][1]);
         $("endDot").setAttribute("cx", fcPts[fcPts.length - 1][0]);
@@ -1897,36 +1273,23 @@ function renderKline() {
       function renderForecast() {
         const sh = latestIndices["1.000001"];
         const vEl = $("fc-verdict");
-        if (!sh || sh.price === null) {
-          vEl.textContent = "等待上证数据…";
-          vEl.className = "fc-verdict";
-          return;
-        }
-
+        if (!sh || sh.price === null) { vEl.textContent = "等待上证数据…"; vEl.className = "fc-verdict"; return; }
         const spot = sh.price;
         const fc = buildForecast(spot);
         lastFcData = { fc, spot, prevClose: sh.prevClose || spot };
-
         $("fc-current").textContent = fmt(spot);
-        $("fc-range").textContent   = fmt(fc.endP10) + " – " + fmt(fc.endP90);
-        $("fc-drift").textContent   = (fc.drift * 100).toFixed(3) + "%";
-        $("fc-vol").textContent     = (fc.sigma * 100).toFixed(2) + "%";
-
+        $("fc-range").textContent = fmt(fc.endP10) + " – " + fmt(fc.endP90);
+        $("fc-drift").textContent = (fc.drift * 100).toFixed(3) + "%";
+        $("fc-vol").textContent = (fc.sigma * 100).toFixed(2) + "%";
         const ratio = latestBreadth.down > 0 ? (latestBreadth.up / latestBreadth.down) : null;
         $("fc-breadth").textContent = ratio !== null ? ratio.toFixed(2) : "--";
-
         vEl.textContent = fc.verdict + " · 上行概率 " + (fc.upProb * 100).toFixed(0) + "%";
         vEl.className = "fc-verdict " + fc.verdictCls;
-
         drawForecast(fc, spot, sh.prevClose || spot);
       }
 
       function renderAll() {
-        renderIndices();
-        renderEcosystem();
-        renderSectors();
-        renderForecast();
-
+        renderIndices(); renderEcosystem(); renderSectors(); renderForecast();
         if (quoteTimestamp) {
           const d = new Date(quoteTimestamp * 1000);
           $("quote-time").textContent =
@@ -1936,22 +1299,18 @@ function renderKline() {
         }
       }
 
-      /* ================= 主刷新 ================= */
       async function refresh() {
         if (isFetching) return;
         isFetching = true;
         const btn = $("refresh-btn");
         btn.textContent = "刷新中…";
         $("index-grid").classList.add("loading");
-
         try {
           await Promise.all([
             fetchIndices(),
-            fetchSectors().catch(() => {}),
-            fetchBreadth().catch(() => {}),
-            fetchEcosystem().catch(() => {})
+            fetchSectors().catch(() => {})
           ]);
-
+          fetchEcosystem();   /* 纯本地派生，不再发 push2ex 请求 */
           $("error-banner").classList.add("hidden");
           consecutiveFailures = 0;
           renderAll();
@@ -1960,8 +1319,7 @@ function renderKline() {
           console.error(err);
           consecutiveFailures++;
           const eb = $("error-banner");
-          eb.textContent = "行情暂不可用：" + (err.message || "网络异常") +
-                           "。第 " + consecutiveFailures + " 次重试，已自动降速。";
+          eb.textContent = "行情暂不可用：" + (err.message || "网络异常") + "。第 " + consecutiveFailures + " 次重试，已自动降速。";
           eb.classList.remove("hidden");
         } finally {
           isFetching = false;
@@ -1970,14 +1328,11 @@ function renderKline() {
         }
       }
 
-      /* ================= 调度 ================= */
       function schedule() {
         if (refreshTimer) clearTimeout(refreshTimer);
         const s = getSession();
         let base = s.trading ? INTERVAL_TRADING : INTERVAL_CLOSED;
-        if (consecutiveFailures > 0) {
-          base = Math.min(MAX_BACKOFF, base * Math.pow(2, Math.min(consecutiveFailures - 1, 4)));
-        }
+        if (consecutiveFailures > 0) base = Math.min(MAX_BACKOFF, base * Math.pow(2, Math.min(consecutiveFailures - 1, 4)));
         const jitter = Math.random() * 700;
         refreshTimer = setTimeout(async () => {
           if (!document.hidden) await refresh();
@@ -1985,13 +1340,10 @@ function renderKline() {
         }, base + jitter);
       }
 
-      /* ================= 窗口尺寸变化：只重绘推演图，不重跑蒙特卡洛 ================= */
       window.addEventListener("resize", () => {
         clearTimeout(fcResizeTimer);
         fcResizeTimer = setTimeout(() => {
-          if (lastFcData) {
-            drawForecast(lastFcData.fc, lastFcData.spot, lastFcData.prevClose);
-          }
+          if (lastFcData) drawForecast(lastFcData.fc, lastFcData.spot, lastFcData.prevClose);
         }, 150);
       });
 
