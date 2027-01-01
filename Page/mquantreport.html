@@ -235,6 +235,13 @@ body{font-size:14px}
       border:1px solid rgba(0,255,255,.18);border-radius:2px
     }
   }
+  /* MACRO-03「重要新闻与板块影响」：新闻列给足宽度，性质列收窄且允许换行 */
+  .q-card-news .q-badge{white-space:normal;word-break:break-word;line-height:1.45;font-size:11px}
+  .q-card-news .q-table{table-layout:fixed;min-width:620px}
+  .q-card-news .q-table th:nth-child(1),.q-card-news .q-table td:nth-child(1){width:40%}
+  .q-card-news .q-table th:nth-child(2),.q-card-news .q-table td:nth-child(2){width:15%}
+  .q-card-news .q-table th:nth-child(3),.q-card-news .q-table td:nth-child(3){width:16%}
+  .q-card-news .q-table th:nth-child(4),.q-card-news .q-table td:nth-child(4){width:29%}
 }
 @media(max-width:400px){
   .idx-grid,.senti-grid{grid-template-columns:1fr}
@@ -1901,7 +1908,7 @@ function renderMacro(){
   return panel('MACRO-03','【MACRO-03】宏观环境 · 要点与重要新闻',
     '<span class="q-tag">'+((m.items||[]).length)+' 项环境要点</span><span class="q-tag">'+((m.news||[]).length)+' 条新闻</span>',
     '<div class="q-grid-2 q-mb-6">'+items+'</div>'+
-    card('重要新闻与板块影响',table(['新闻','性质','影响范围','受益 / 受损板块'],rows)));
+    '<div class="q-card q-card-news"><div class="q-card-title">重要新闻与板块影响</div>'+table(['新闻','性质','影响范围','受益 / 受损板块'],rows)+'</div>');
 }
 function renderSectorDiag(){
   const s=REPORT.sectorDiag||{};
