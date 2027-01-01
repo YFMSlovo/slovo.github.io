@@ -188,6 +188,58 @@ body{font-size:14px}
 .q-sec-id{font-size:12px}
 /* SENTI-05 三列等高居中：外框由 grid 拉伸，内容垂直居中 */
 .senti-cell{display:flex;flex-direction:column;justify-content:center}
+/* ---------- 移动端自适应层（仅 <=720px 生效，桌面表现不变） ---------- */
+/* 说明：不改变数据区、head 与渲染逻辑；仅补窄屏布局、字号与容器内横向滚动。 */
+@media(max-width:720px){
+  html{-webkit-text-size-adjust:100%}
+  .q-topbar{height:22px;padding:0 10px;font-size:10px;overflow:hidden;white-space:nowrap}
+  .q-topbar .q-group{gap:10px}
+  .q-topbar .q-group.right,.q-topbar .q-group span:nth-child(4){display:none}
+  .q-page{padding:30px 8px 60px}
+  .window-header{padding:8px 10px;gap:8px}
+  .window-title{font-size:15px}
+  .window-meta{gap:8px}
+  .q-tag{font-size:12px;padding:3px 6px}
+  .window-content{padding:10px}
+  .q-mb-6{margin-bottom:14px}.q-mb-8{margin-bottom:18px}.q-mb-3{margin-bottom:10px}
+  .q-card{padding:10px}
+  /* 内联 grid-template-columns 优先级最高，须用 important 在窄屏压回单列 */
+  .q-grid-2[style],.q-grid-3[style],.q-grid-4[style]{grid-template-columns:1fr!important}
+  .idx-grid,.senti-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .idx-card{padding:9px 10px 8px}
+  .idx-price{font-size:20px}
+  .senti-chip{padding:10px 11px 9px}
+  .senti-chip .v{font-size:22px}
+  /* 横向条 / 偏离条：压缩标签与数值列，保证条轨道仍有可读宽度 */
+  .hbar-row[style],.dev-row[style]{grid-template-columns:minmax(0,92px) minmax(0,1fr) minmax(0,62px)!important;gap:6px}
+  .hbar-label,.hbar-val{font-size:12px}
+  /* 宽表格与宽 SVG 走容器内横向滚动，避免整体等比缩小导致字号不可读 */
+  .chart-panel,.q-card,.window-content{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .q-table{min-width:460px}
+  .q-table th,.q-table td{padding:6px 7px}
+  .chart-panel svg[viewBox^="0 0 1340"]{min-width:1080px}
+  .chart-panel svg[viewBox^="0 0 760"]{min-width:700px}
+  .chart-panel svg[viewBox^="0 0 720"]{min-width:680px}
+  .chart-cap{font-size:11.5px}
+  .legend{gap:10px;font-size:11px}
+  .q-foot{font-size:11px;padding:14px 0 0}
+  /* 需横滑的宽图表面板给一条常驻提示；不支持 :has() 时忽略，功能不受影响 */
+  @supports selector(:has(*)){
+    .chart-panel:has(svg[viewBox^="0 0 1340"])::before,
+    .chart-panel:has(svg[viewBox^="0 0 760"])::before,
+    .chart-panel:has(svg[viewBox^="0 0 720"])::before{
+      content:'← 左右滑动查看完整图表 →';
+      display:block;position:sticky;left:0;width:max-content;
+      padding:2px 8px;margin-bottom:4px;font-size:11px;
+      color:var(--q-t-cyan);background:rgba(0,255,255,.06);
+      border:1px solid rgba(0,255,255,.18);border-radius:2px
+    }
+  }
+}
+@media(max-width:400px){
+  .idx-grid,.senti-grid{grid-template-columns:1fr}
+  .hbar-row[style],.dev-row[style]{grid-template-columns:minmax(0,80px) minmax(0,1fr) minmax(0,56px)!important}
+}
 @media print{
   body{background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .q-topbar{position:static}
