@@ -8,6 +8,12 @@
     <link rel="icon" href="../favicon.png" type="image/x-icon">
     <link rel="shortcut icon" href="../favicon.png" type="image/x-icon">
     <title>QUANTUM - 量化策略分析系统</title>
+
+    <!-- ===== 中文字体：思源黑体 Noto Sans SC（无衬线） + 等宽数字字体 JetBrains Mono ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js"></script>
@@ -16,15 +22,28 @@
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="../img/ico/icon-114.png">
     <link rel="apple-touch-icon-precomposed" sizes="144x144" href="../img/ico/icon-144.png">
     <style>
+        /* ===== 字体变量：中文走无衬线，数字/代码走等宽 ===== */
+        :root {
+            --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', 'Monaco', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace;
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background-color: #000000; color: #e0e0e0; font-family: 'Consolas', 'Monaco', monospace; overflow-x: hidden; }
+        body {
+            background-color: #000000;
+            color: #e0e0e0;
+            font-family: var(--font-sans);
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
         .quant-window { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 4px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.05); position: relative; overflow: hidden; }
         .quant-window::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background-size: 300% 100%; animation: gradient-line 3s linear infinite; }
         @keyframes gradient-line { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
         .window-header { padding: 8px 12px; background: #111; border-bottom: 1px solid #1a1a1a; font-size: 12px; color: 00ffff; display: flex; justify-content: space-between; align-items: center; }
         .window-content { padding: 12px; height: calc(100% - 32px); }
-        .data-stream { font-size: 11px; line-height: 1.4; color: #00ff00; height: 100%; overflow: hidden; }
-        .matrix-text { font-family: 'Consolas', monospace; color: #00ffff; font-size: 10px; line-height: 1.2; }
+        .data-stream { font-family: var(--font-mono); font-size: 11px; line-height: 1.4; color: #00ff00; height: 100%; overflow: hidden; }
+        .matrix-text { font-family: var(--font-mono); color: #00ffff; font-size: 10px; line-height: 1.2; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #050505; }
         ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 3px; }
@@ -36,7 +55,7 @@
         .tv-panel { background: #0a0a0a; border-right: 1px solid #1a1a1a; padding: 10px; }
         .tv-indicator { padding: 6px 10px; border-radius: 3px; font-size: 11px; background: #111; border: 1px solid #222; white-space: nowrap; }
         .tv-title { font-size: 13px; color: #00ffff; font-weight: 600; }
-        .tv-value { font-size: 16px; font-weight: bold; }
+        .tv-value { font-family: var(--font-mono); font-size: 16px; font-weight: bold; }
         .kline-tooltip { background: rgba(17, 17, 17, 0.98) !important; border: 1px solid #333 !important; border-radius: 4px !important; padding: 10px !important; color: #e0e0e0 !important; font-size: 12px !important; box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important; }
 
         /* ===== 顶部导航入口（新增） ===== */
@@ -57,9 +76,9 @@
         .idx-card.down { border-top-color: #26a690; }
         .idx-card.flat { border-top-color: #2a2a2a; }
         .idx-name { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #7a7a7a; letter-spacing: .3px; }
-        .idx-code { font-size: 9px; color: #3d3d3d; letter-spacing: .8px; }
-        .idx-price { font-family: 'Consolas', 'Monaco', monospace; font-size: 21px; font-weight: 700; margin-top: 6px; letter-spacing: -.5px; transition: color .3s ease; }
-        .idx-chg { display: flex; gap: 6px; align-items: baseline; margin-top: 4px; font-family: 'Consolas', monospace; }
+        .idx-code { font-family: var(--font-mono); font-size: 9px; color: #3d3d3d; letter-spacing: .8px; }
+        .idx-price { font-family: var(--font-mono); font-size: 21px; font-weight: 700; margin-top: 6px; letter-spacing: -.5px; transition: color .3s ease; }
+        .idx-chg { display: flex; gap: 6px; align-items: baseline; margin-top: 4px; font-family: var(--font-mono); }
         .idx-pct { font-size: 13px; font-weight: 700; }
         .idx-amt { font-size: 10px; color: #4d4d4d; }
         .idx-bar { height: 2px; background: #161616; margin-top: 9px; border-radius: 2px; overflow: hidden; }
@@ -75,7 +94,7 @@
         .senti-chip:hover { border-color: rgba(0,255,255,.25); box-shadow: 0 0 18px rgba(0,255,255,.05); }
         .senti-chip .k { font-size: 10px; color: #6a6a6a; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; letter-spacing: .3px; }
         .senti-chip .k .sub { font-size: 9px; color: #3d3d3d; }
-        .senti-chip .v { font-family: 'Consolas','Monaco',monospace; font-size: 22px; font-weight: 700; line-height: 1.2; color: #e0e0e0; }
+        .senti-chip .v { font-family: var(--font-mono); font-size: 22px; font-weight: 700; line-height: 1.2; color: #e0e0e0; }
         .senti-chip .v small { font-size: 11px; color: #4d4d4d; font-weight: 400; }
         .senti-chip .v.up   { color: #ef5350; text-shadow: 0 0 18px rgba(239,83,80,.28); }
         .senti-chip .v.down { color: #26a690; text-shadow: 0 0 18px rgba(38,166,144,.24); }
@@ -88,22 +107,22 @@
         @media (max-width: 900px) { .sector-grid { grid-template-columns: 1fr; } }
         .sector-row { display: grid; grid-template-columns: 26px 1fr 74px 66px; align-items: center; gap: 10px; padding: 9px 11px; background: #0c0c0c; border: 1px solid #161616; border-radius: 3px; font-size: 12px; transition: border-color .22s ease, background .22s ease, transform .22s ease; }
         .sector-row:hover { border-color: rgba(0,255,255,.25); background: #0e0e0e; transform: translateX(2px); }
-        .sector-rank { width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #4d4d4d; background: #141414; border-radius: 2px; font-family: 'Consolas', monospace; }
+        .sector-rank { width: 22px; height: 22px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #4d4d4d; background: #141414; border-radius: 2px; font-family: var(--font-mono); }
         .sector-row:nth-child(1) .sector-rank { color: #ef5350; background: rgba(239,83,80,.10); box-shadow: 0 0 10px rgba(239,83,80,.18); }
         .sector-row:nth-child(2) .sector-rank { color: #ff9800; background: rgba(255,152,0,.08); }
         .sector-row:nth-child(3) .sector-rank { color: #ffd54f; background: rgba(255,213,79,.07); }
         .sector-name { font-weight: 600; color: #d0d0d0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sector-pct { font-family: 'Consolas', monospace; font-weight: 700; text-align: right; font-size: 12px; }
+        .sector-pct { font-family: var(--font-mono); font-weight: 700; text-align: right; font-size: 12px; }
         .sector-pct.up   { color: #ef5350; }
         .sector-pct.down { color: #26a690; }
         .sector-pct.flat { color: #9a9a9a; }
-        .sector-breadth { font-family: 'Consolas', monospace; font-size: 10px; text-align: right; color: #555; }
+        .sector-breadth { font-family: var(--font-mono); font-size: 10px; text-align: right; color: #555; }
         .anomaly-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 2px; margin-left: 6px; vertical-align: middle; animation: badgeBreath 2.4s ease-in-out infinite; }
         @keyframes badgeBreath { 0%,100%{opacity:1} 50%{opacity:.5} }
         .anomaly-up   { background: rgba(239,83,80,.14); color: #ef5350; }
         .anomaly-down { background: rgba(38,166,144,.14); color: #26a690; }
 
-        .fc-verdict { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 3px; font-size: 12px; font-weight: 700; font-family: 'Consolas', 'Monaco', monospace; border: 1px solid #1f1f1f; background: #0e0e0e; color: #8a8a8a; transition: all .35s ease; }
+        .fc-verdict { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 3px; font-size: 12px; font-weight: 700; font-family: var(--font-mono); border: 1px solid #1f1f1f; background: #0e0e0e; color: #8a8a8a; transition: all .35s ease; }
         .fc-verdict.up   { color: #ef5350; border-color: rgba(239,83,80,.35);  background: rgba(239,83,80,.06);  box-shadow: 0 0 18px rgba(239,83,80,.10); }
         .fc-verdict.down { color: #26a690; border-color: rgba(38,166,144,.35); background: rgba(38,166,144,.06); box-shadow: 0 0 18px rgba(38,166,144,.08); }
         .fc-verdict.flat { color: #9a9a9a; border-color: #242424; }
@@ -124,7 +143,7 @@
             <span>同步率: <span id="sync-rate" class="text-cyan-400">98.7%</span></span>
             <span>节点: <span class="text-purple-400">ACTIVE</span></span>
             <span class="top-nav-sep"></span>
-            <a class="top-nav-link" href="./mquantreport.html" title="前往 每日选股简报">
+            <a class="top-nav-link" href="https://www.miaoyifei.com/" title="前往 每日选股简报">
                 <span class="top-nav-dot"></span>
                 <span>Daily Report</span>
                 <span class="top-nav-arrow">↗</span>
@@ -430,6 +449,14 @@
 
         let mainKline,gaugeChart,heatmapChart,scatterChart,bubbleChart,mapChart,boxChart,lineChart,jitterChart,countChart,matrixChart;
 
+        /* ===== ECharts 统一使用无衬线中文字体（思源黑体） ===== */
+        const QUANT_THEME = 'quant-sans';
+        echarts.registerTheme(QUANT_THEME, {
+            textStyle: {
+                fontFamily: "'Noto Sans SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif"
+            }
+        });
+
         const MAX_KLINE_COUNT = 240;
         let klineData = [];
         let xAxisData = [];
@@ -451,7 +478,7 @@
             initAllCharts();
             setInterval(autoAddNewKline, 5000);
             setInterval(()=>{updateGauge();updateCount();},1500);
-            setInterval(()=>{updateHeatmap();;updateLine();},3000);
+            setInterval(()=>{updateHeatmap();updateLine();},3000);
             setInterval(()=>{updateScatter();updateJitter();},2000);
             setInterval(()=>{updateMap();},10000);
             setInterval(()=>{updateBox();},1000);
@@ -474,17 +501,17 @@
         },600);
 
         function initAllCharts(){
-            mainKline=echarts.init(document.getElementById('main-kline'));
+            mainKline=echarts.init(document.getElementById('main-kline'), QUANT_THEME);
             initGaugeChart();
-            heatmapChart=echarts.init(document.getElementById('heatmap-chart'));
-            scatterChart=echarts.init(document.getElementById('scatter-chart'));
-            bubbleChart=echarts.init(document.getElementById('bubble-chart'));
-            mapChart=echarts.init(document.getElementById('map-chart'));
-            boxChart=echarts.init(document.getElementById('box-chart'));
-            lineChart=echarts.init(document.getElementById('line-chart'));
-            jitterChart=echarts.init(document.getElementById('jitter-chart'));
-            countChart=echarts.init(document.getElementById('count-chart'));
-            matrixChart=echarts.init(document.getElementById('matrix-chart'));
+            heatmapChart=echarts.init(document.getElementById('heatmap-chart'), QUANT_THEME);
+            scatterChart=echarts.init(document.getElementById('scatter-chart'), QUANT_THEME);
+            bubbleChart=echarts.init(document.getElementById('bubble-chart'), QUANT_THEME);
+            mapChart=echarts.init(document.getElementById('map-chart'), QUANT_THEME);
+            boxChart=echarts.init(document.getElementById('box-chart'), QUANT_THEME);
+            lineChart=echarts.init(document.getElementById('line-chart'), QUANT_THEME);
+            jitterChart=echarts.init(document.getElementById('jitter-chart'), QUANT_THEME);
+            countChart=echarts.init(document.getElementById('count-chart'), QUANT_THEME);
+            matrixChart=echarts.init(document.getElementById('matrix-chart'), QUANT_THEME);
 
             let startIndex = 0;
             for(let i=0;i<MAX_KLINE_COUNT;i++){
@@ -690,7 +717,7 @@
         }
 
         function initGaugeChart() {
-            gaugeChart = echarts.init(document.getElementById('gauge-chart'));
+            gaugeChart = echarts.init(document.getElementById('gauge-chart'), QUANT_THEME);
             const resourceData = generateResourceData();
             const nodeNames = resourceData.map(item => item.name);
             const option = {
@@ -758,17 +785,8 @@
             bubbleChart.setOption(opt);
         }
 
-        /* ============================================================
-           【MAP-17】特征轨迹流向地图
-           ------------------------------------------------------------
-           回到上一版结构：
-           1. 每条线是独立数据项，起止点随机，整批线统一一种颜色
-           2. 每条线通过 lineStyle.curveness = 0.2 呈现和原版一致的曲线
-           3. 线条数量锁定在基准值附近（约 28~32 条），视觉密度稳定
-           4. 保留 geo 底图与 effect 流光动画，replaceMerge 只替换 series
-           ============================================================ */
         const MAP_PALETTE = ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff6600', '#ff0066', '#6600ff'];
-        const MAP_LINE_BASE = 30;   // 线条数量基准值
+        const MAP_LINE_BASE = 30;
         const MAP_PROVINCE_CAPITALS = {
             '北京': [116.40, 39.90], '天津': [117.20, 39.13], '上海': [121.47, 31.23],
             '重庆': [106.50, 29.53], '石家庄': [114.48, 38.03], '太原': [112.53, 37.87],
@@ -789,26 +807,23 @@
             const cityNames = Object.keys(MAP_PROVINCE_CAPITALS);
             if (!cityNames.length) return;
 
-            /* 1) 线条数量：基准值 ±2，保证视觉密度稳定 */
-            const lineCount = MAP_LINE_BASE + randomInt(-2, 3);   // 28 ~ 32
+            const lineCount = MAP_LINE_BASE + randomInt(-2, 3);
 
-            /* 2) 每轮随机抽 3~5 个枢纽城市，让流向有聚集感 */
             const hubs = [];
             const hubCount = randomInt(3, 6);
             for (let i = 0; i < hubCount; i++) {
                 hubs.push(cityNames[randomInt(0, cityNames.length)]);
             }
 
-            /* 3) 逐条生成起止点，起点 / 终点每轮都不同 */
             const lines = [];
             const usedPair = new Set();
             let guard = 0;
             while (lines.length < lineCount && guard < lineCount * 25) {
                 guard++;
                 const from = Math.random() < 0.65
-                    ? hubs[randomInt(0, hubs.length)]                        // 起点偏向枢纽
+                    ? hubs[randomInt(0, hubs.length)]
                     : cityNames[randomInt(0, cityNames.length)];
-                const to = cityNames[randomInt(0, cityNames.length)];        // 终点全随机
+                const to = cityNames[randomInt(0, cityNames.length)];
                 if (from === to) continue;
                 const key = from + '→' + to;
                 if (usedPair.has(key)) continue;
@@ -818,11 +833,10 @@
                     from: from,
                     to: to,
                     coords: [MAP_PROVINCE_CAPITALS[from].slice(), MAP_PROVINCE_CAPITALS[to].slice()],
-                    lineStyle: { curveness: 0.2 }   // 每条线独立曲线
+                    lineStyle: { curveness: 0.2 }
                 });
             }
 
-            /* 4) 整批线统一配色（保留原版设计），每轮随机切换一种颜色 */
             const lineColor = MAP_PALETTE[randomInt(0, MAP_PALETTE.length)];
 
             const opt = {
@@ -860,7 +874,7 @@
                     emphasis: { lineStyle: { width: 1.6 } },
                     effect: {
                         show: true,
-                        period: random(2.5, 4.5),   // 每轮流光速度随机
+                        period: random(2.5, 4.5),
                         trailLength: 0.18,
                         color: '#ffffff',
                         symbolSize: 2.5
@@ -868,7 +882,6 @@
                     zlevel: 2
                 }]
             };
-            /* replaceMerge 只替换 series，避免旧轨迹残留，同时不重建 geo 底图 */
             mapChart.setOption(opt, { replaceMerge: ['series'] });
         }
 
@@ -939,7 +952,6 @@
         { secid: "1.000852", name: "中证1000", code: "000852" }
       ];
 
-      /* 追加 f7（振幅）、f8（换手率）、f10（量比），用于情绪面板 */
       const EM_ULIST =
         "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=" +
         INDICES.map(i => i.secid).join(",") +
@@ -956,7 +968,6 @@
       let latestIndices = {};
       let latestBreadth = { up: 0, down: 0, flat: 0 };
       let latestSectors = [];
-      /* 替代后的情绪指标，全部来自 ulist / clist 稳定接口 */
       let latestEco = {
         up: 0, down: 0, flat: 0,
         turnover: null,
@@ -1051,9 +1062,6 @@
         latestIndices = {};
         INDICES.forEach(idx => { if (map[idx.code]) latestIndices[idx.secid] = { ...map[idx.code], ...idx }; });
 
-        /* 全市场涨跌家数：优先从深证成指（0.399001）取，
-           其 f104/f105/f106 覆盖深市；上证综指覆盖沪市。
-           更稳妥的做法是分别取 SH + SZ 汇总，这里两者都取。 */
         const sh = latestIndices["1.000001"];
         const sz = latestIndices["0.399001"];
         if (sh || sz) {
@@ -1063,14 +1071,12 @@
           latestBreadth = { up, down, flat };
         }
 
-        /* 两市成交额 */
         if (sh && sh.turnover && sz && sz.turnover) {
           latestEco.turnover = (sh.turnover + sz.turnover) / 1e8;
         } else {
           latestEco.turnover = null;
         }
 
-        /* 上证振幅 / 换手 / 量比 */
         latestEco.amplitude = sh && sh.amplitude !== null ? sh.amplitude : null;
         latestEco.turnoverRate = sh && sh.turnoverRate !== null ? sh.turnoverRate : null;
         latestEco.volumeRatio = sh && sh.volumeRatio !== null ? sh.volumeRatio : null;
@@ -1096,7 +1102,6 @@
           .filter(s => s.pct !== null)
           .sort((a, b) => b.pct - a.pct);
 
-        /* 行业板块涨跌比：用板块的 f104/f105 汇总 */
         let sUp = 0, sDown = 0;
         latestSectors.forEach(s => { sUp += s.up; sDown += s.down; });
         if (sUp + sDown > 0) {
@@ -1106,7 +1111,6 @@
         }
       }
 
-      /* 不再请求 push2ex，情绪指标全部由 ulist / clist 派生 */
       function fetchEcosystem() {
         latestEco.up = latestBreadth.up;
         latestEco.down = latestBreadth.down;
@@ -1151,12 +1155,10 @@
       }
 
       function renderEcosystem() {
-        /* 1. 全市场涨跌家数 */
         $("senti-up").textContent = latestEco.up || "--";
         $("senti-down").textContent = latestEco.down || "--";
         $("senti-flat").textContent = latestEco.flat || "--";
 
-        /* 2. 两市成交额 */
         const tv = $("senti-turnover");
         if (tv) tv.innerHTML = fmtTurnover(latestEco.turnover);
         const tbar = $("senti-turnover-bar");
@@ -1168,7 +1170,6 @@
           } else tbar.style.width = "0%";
         }
 
-        /* 3. 行业板块涨跌比 */
         const srEl = $("senti-sector-ratio");
         const srBar = $("senti-sector-bar");
         if (srEl) {
@@ -1187,13 +1188,11 @@
           }
         }
 
-        /* 4. 上证振幅 / 换手 */
         const ampEl = $("senti-amplitude");
         const trEl = $("senti-turnover-rate");
         if (ampEl) ampEl.textContent = latestEco.amplitude !== null ? fmt(latestEco.amplitude) : "--";
         if (trEl) trEl.textContent = latestEco.turnoverRate !== null ? fmt(latestEco.turnoverRate) : "--";
 
-        /* 5. 上证量比 */
         const vrEl = $("senti-volume-ratio");
         if (vrEl) {
           vrEl.textContent = latestEco.volumeRatio !== null ? fmt(latestEco.volumeRatio) : "--";
@@ -1369,7 +1368,7 @@
             fetchIndices(),
             fetchSectors().catch(() => {})
           ]);
-          fetchEcosystem();   /* 纯本地派生，不再发 push2ex 请求 */
+          fetchEcosystem();
           $("error-banner").classList.add("hidden");
           consecutiveFailures = 0;
           renderAll();
