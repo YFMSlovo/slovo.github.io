@@ -39,6 +39,15 @@
         .tv-value { font-size: 16px; font-weight: bold; }
         .kline-tooltip { background: rgba(17, 17, 17, 0.98) !important; border: 1px solid #333 !important; border-radius: 4px !important; padding: 10px !important; color: #e0e0e0 !important; font-size: 12px !important; box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important; }
 
+        /* ===== 顶部导航入口（新增） ===== */
+        .top-nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; font-size: 10px; letter-spacing: .6px; line-height: 1.4; color: #00ffff; background: #0b0f0f; border: 1px solid #163a3a; border-radius: 2px; text-decoration: none; white-space: nowrap; transition: color .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+        .top-nav-link:hover { color: #ffffff; border-color: #00ffff; background: rgba(0, 255, 255, .09); box-shadow: 0 0 14px rgba(0, 255, 255, .28); }
+        .top-nav-link:active { transform: translateY(1px); }
+        .top-nav-dot { width: 5px; height: 5px; border-radius: 50%; background: #00ffff; box-shadow: 0 0 8px #00ffff; animation: blink 1s infinite alternate; flex: none; }
+        .top-nav-arrow { font-size: 10px; color: #4a6a6a; transition: color .25s ease, transform .25s ease; }
+        .top-nav-link:hover .top-nav-arrow { color: #00ffff; transform: translateX(2px); }
+        .top-nav-sep { width: 1px; height: 12px; background: #1a1a1a; margin: 0 4px; flex: none; }
+
         .idx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 1180px) { .idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 640px)  { .idx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -114,6 +123,12 @@
             <span>状态: <span class="text-green-400">运行中</span></span>
             <span>同步率: <span id="sync-rate" class="text-cyan-400">98.7%</span></span>
             <span>节点: <span class="text-purple-400">ACTIVE</span></span>
+            <span class="top-nav-sep"></span>
+            <a class="top-nav-link" href="./mquantreport.html" title="前往 每日选股简报">
+                <span class="top-nav-dot"></span>
+                <span>Daily Report</span>
+                <span class="top-nav-arrow">↗</span>
+            </a>
         </div>
         <div class="ml-auto flex items-center gap-6">
             <span id="current-time">00:00:00</span>
