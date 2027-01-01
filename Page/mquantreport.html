@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-12-31 A 股市场分析报告</title>
+<meta name="author" content="Yifei Miao">
+<link rel="icon" href="../favicon.png" type="image/x-icon">
+<link rel="shortcut icon" href="../favicon.png" type="image/x-icon">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js"></script>
+<link rel="apple-touch-icon-precomposed" sizes="57x57" href="../img/ico/icon-57.png">
+<link rel="apple-touch-icon-precomposed" sizes="72x72" href="../img/ico/icon-72.png">
+<link rel="apple-touch-icon-precomposed" sizes="114x114" href="../img/ico/icon-114.png">
+<link rel="apple-touch-icon-precomposed" sizes="144x144" href="../img/ico/icon-144.png">
+<!--
+  ============================================================================
+  A股每日市场分析报告 · 可视化 HTML 模板（QUANTUM UI KIT v1.0 风格）
+  UI 参考：qstemp.html（黑色终端 / 青品红霓虹 / 网格底纹 / A股红涨绿跌）；字体改用思源黑体等无衬线字体
+  与 references/report_template.md 的章节一一对应，覆盖 md 报告的全部内容。
+
+  【未来如何换数据】
+  本文件唯一需要改动的区域是 <script> 中 DATA:START 与 DATA:END 之间的
+  `const REPORT = {...};`。复制本模板，替换该对象为新一天的结构化数据，
+  另存为 Report/日期+市场分析报告.html 即可；样式、图表与渲染逻辑都不用动。
+  REPORT.attribution 为可选专题（选股策略及因子归因分析），填 null 即不渲染；
+  填对象时须覆盖完整性六项，字段结构与口径见 SKILL.md 3.2.1 及报告模板专题章节。
+  无外部依赖（不引用任何 CDN），单文件可直接打开、可打印为 PDF。
+  ============================================================================
+-->
+<style>
+/* ---------- 0. 设计令牌（同 qstemp.html） ---------- */
+:root{
+  --q-bg:#000; --q-grid-line:rgba(0,255,255,.03); --q-grid-size:20px;
+  --q-panel:#0a0a0a; --q-panel-card:#0c0c0c; --q-panel-inset:#111; --q-panel-deep:#060606;
+  --q-border:#1a1a1a; --q-border-2:#222; --q-border-soft:#161616; --q-border-deep:#141414;
+  --q-text:#e0e0e0; --q-text-2:#d0d0d0; --q-text-dim:#9a9a9a; --q-text-muted:#888;
+  --q-text-weak:#7a7a7a; --q-text-faint:#4d4d4d; --q-text-ghost:#3d3d3d;
+  --q-cyan:#00ffff; --q-green:#00ff00; --q-magenta:#ff00ff; --q-purple:#7b61ff;
+  --q-yellow:#ffd54f; --q-orange:#ff9800; --q-pink:#f472b6;
+  --q-t-cyan:#22d3ee; --q-t-green:#4ade80; --q-t-purple:#c084fc; --q-t-pink:#f472b6;
+  --q-t-yellow:#facc15; --q-t-orange:#fb923c; --q-t-red:#f87171; --q-t-gray:#9ca3af;
+  --q-up:#ef5350; --q-down:#26a690; --q-flat:#9a9a9a;          /* A股：红涨绿跌 */
+  --q-glow-up:0 0 18px rgba(239,83,80,.28); --q-glow-down:0 0 18px rgba(38,166,144,.24);
+  --q-glow-cyan:0 0 20px rgba(0,255,255,.05);
+  --q-font:'Source Han Sans SC','Source Han Sans CN','Noto Sans CJK SC','Noto Sans SC','思源黑体','PingFang SC','Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei','微软雅黑',Arial,'Helvetica Neue',Helvetica,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background-color:var(--q-bg);color:var(--q-text);font-family:var(--q-font);font-size:12px;line-height:1.5;overflow-x:hidden}
+.grid-bg{background-image:linear-gradient(var(--q-grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--q-grid-line) 1px,transparent 1px);background-size:var(--q-grid-size) var(--q-grid-size)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#050505}::-webkit-scrollbar-thumb{background:#1a1a1a;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--q-cyan)}
+.q-topbar{position:fixed;top:0;left:0;width:100%;height:24px;background:#111;border-bottom:1px solid var(--q-border);z-index:50;display:flex;align-items:center;padding:0 16px;font-size:10px;color:var(--q-t-gray)}
+.q-topbar .q-group{display:flex;align-items:center;gap:24px}.q-topbar .q-group.right{margin-left:auto}
+.q-page{padding:34px 16px 90px;max-width:1680px;margin:0 auto}
+.q-mb-6{margin-bottom:24px}.q-mb-8{margin-bottom:32px}.q-mb-3{margin-bottom:12px}
+.quant-window{background:var(--q-panel);border:1px solid var(--q-border);border-radius:4px;box-shadow:var(--q-glow-cyan);position:relative;overflow:hidden}
+.window-header{padding:8px 12px;min-height:32px;background:var(--q-panel-inset);border-bottom:1px solid var(--q-border);font-size:12px;color:var(--q-cyan);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.window-title{font-size:13px;font-weight:600;letter-spacing:.3px}.window-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.window-content{padding:14px}
+.q-tag{font-size:11px;line-height:1;background:var(--q-panel-inset);padding:4px 8px;border-radius:4px;color:#d4d4d4;white-space:nowrap;border:1px solid var(--q-border-2)}
+.q-hint{font-size:11px;color:#525252}
+.q-live{color:var(--q-t-pink);animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+.q-live-warn{color:var(--q-t-yellow)}.q-live-ok{color:var(--q-t-green)}.q-live-cyan{color:var(--q-t-cyan)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.q-c-cyan{color:var(--q-t-cyan)}.q-c-green{color:var(--q-t-green)}.q-c-purple{color:var(--q-t-purple)}
+.q-c-pink{color:var(--q-t-pink)}.q-c-yellow{color:var(--q-t-yellow)}.q-c-orange{color:var(--q-t-orange)}
+.q-c-red{color:var(--q-t-red)}.q-c-white{color:#fff}.q-c-up{color:var(--q-up)}.q-c-down{color:var(--q-down)}
+.q-flex{display:flex}.q-flex-col{display:flex;flex-direction:column}.q-items-center{align-items:center}
+.q-items-start{align-items:flex-start}.q-justify-between{justify-content:space-between}.q-wrap{flex-wrap:wrap}
+.q-flex-1{flex:1}.q-gap-2{gap:8px}.q-gap-4{gap:16px}.q-gap-6{gap:24px}
+.q-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.q-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.q-grid-3,.q-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.q-grid-2,.q-grid-3,.q-grid-4{grid-template-columns:1fr}}
+.q-card{background:var(--q-panel-card);border:1px solid var(--q-border-soft);border-radius:3px;padding:12px}
+.q-card-title{font-size:11px;color:var(--q-t-cyan);margin-bottom:8px;letter-spacing:.3px}
+.q-note{font-size:11.5px;line-height:1.75;color:var(--q-text-dim)}
+.q-note b{color:var(--q-text-2);font-weight:600}
+.q-list{list-style:none;font-size:11.5px;line-height:1.7;color:var(--q-text-dim)}
+.q-list li{padding:5px 0 5px 14px;border-bottom:1px solid var(--q-border-soft);position:relative}
+.q-list li:last-child{border-bottom:none}
+.q-list li::before{content:'▸';position:absolute;left:0;color:var(--q-cyan);font-size:10px}
+.q-list b{color:var(--q-text-2);font-weight:600}
+.q-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.b-up{background:rgba(239,83,80,.14);color:var(--q-up)}
+.b-down{background:rgba(38,166,144,.14);color:var(--q-down)}
+.b-neutral{background:rgba(154,154,154,.12);color:var(--q-text-dim)}
+.b-cyan{background:rgba(0,255,255,.10);color:var(--q-t-cyan)}
+.b-purple{background:rgba(123,97,255,.14);color:var(--q-t-purple)}
+.b-yellow{background:rgba(255,213,79,.12);color:var(--q-t-yellow)}
+.q-table{width:100%;border-collapse:collapse;font-size:11px}
+.q-table th{text-align:left;font-weight:600;color:var(--q-text-weak);padding:8px 10px;border-bottom:1px solid var(--q-border);background:var(--q-panel-card);font-size:10px;letter-spacing:.3px;white-space:nowrap}
+.q-table td{padding:8px 10px;border-bottom:1px solid var(--q-border-soft);color:var(--q-text-2);vertical-align:top;line-height:1.6}
+.q-table tbody tr:hover{background:#0e0e0e}
+.q-table td.num{font-family:var(--q-font);text-align:right;white-space:nowrap}
+.q-table .wrap{white-space:normal;min-width:180px}
+/* 指数卡片（同 qstemp） */
+.idx-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:1180px){.idx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.idx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.idx-card{background:var(--q-panel-card);border:1px solid var(--q-border);border-top:2px solid #1f1f1f;border-radius:3px;padding:11px 13px 10px;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
+.idx-card:hover{transform:translateY(-2px);border-color:rgba(0,255,255,.28);background:#0e0e0e;box-shadow:0 0 22px rgba(0,255,255,.07)}
+.idx-card.up{border-top-color:var(--q-up)}.idx-card.down{border-top-color:var(--q-down)}.idx-card.flat{border-top-color:#2a2a2a}
+.idx-name{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--q-text-weak);letter-spacing:.3px}
+.idx-code{font-size:9px;color:var(--q-text-ghost);letter-spacing:.8px}
+.idx-price{font-size:21px;font-weight:700;margin-top:6px;letter-spacing:-.5px}
+.idx-chg{display:flex;gap:6px;align-items:baseline;margin-top:4px}
+.idx-pct{font-size:13px;font-weight:700}.idx-amt{font-size:10px;color:var(--q-text-faint)}
+.idx-bar{height:2px;background:var(--q-border-soft);margin-top:9px;border-radius:2px;overflow:hidden}
+.idx-bar>i{display:block;height:100%;border-radius:2px}
+.idx-price.up,.idx-pct.up{color:var(--q-up);text-shadow:var(--q-glow-up)}
+.idx-price.down,.idx-pct.down{color:var(--q-down);text-shadow:var(--q-glow-down)}
+.idx-price.flat,.idx-pct.flat{color:var(--q-flat)}
+/* 情绪芯片（同 qstemp） */
+.senti-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.senti-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.senti-grid{grid-template-columns:repeat(2,1fr)}}
+.senti-chip{background:var(--q-panel-card);border:1px solid var(--q-border);border-radius:3px;padding:12px 14px 11px;position:relative;overflow:hidden}
+.senti-chip:hover{border-color:rgba(0,255,255,.25);box-shadow:0 0 18px rgba(0,255,255,.05)}
+.senti-chip .k{font-size:10px;color:#6a6a6a;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;letter-spacing:.3px}
+.senti-chip .k .sub{font-size:9px;color:var(--q-text-ghost)}
+.senti-chip .v{font-size:22px;font-weight:700;line-height:1.2;color:var(--q-text)}
+.senti-chip .v small{font-size:11px;color:var(--q-text-faint);font-weight:400}
+.senti-chip .v.up{color:var(--q-up);text-shadow:var(--q-glow-up)}.senti-chip .v.down{color:var(--q-down);text-shadow:var(--q-glow-down)}
+.senti-chip .bar{height:2px;background:var(--q-border-soft);border-radius:2px;margin-top:10px;overflow:hidden}
+.senti-chip .bar>i{display:block;height:100%;border-radius:2px}
+/* 横向条形图（纯 CSS，图表主力组件） */
+.hbar-row{display:grid;grid-template-columns:var(--hbar-label,150px) 1fr var(--hbar-val,88px);align-items:center;gap:10px;padding:5px 0;font-size:11px}
+.hbar-label{color:var(--q-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.hbar-track{height:12px;background:#0d0d0d;border:1px solid var(--q-border-deep);border-radius:2px;position:relative;overflow:hidden}
+.hbar-fill{height:100%;border-radius:1px;transition:width .6s ease;min-width:1px}
+.hbar-val{font-family:var(--q-font);font-weight:700;font-size:11px;white-space:nowrap}
+/* 零轴偏离条（概率相对 50%） */
+.dev-row{display:grid;grid-template-columns:var(--dev-label,110px) 1fr var(--dev-val,90px);align-items:center;gap:10px;padding:5px 0;font-size:11px}
+.dev-track{height:14px;background:#0d0d0d;border:1px solid var(--q-border-deep);border-radius:2px;position:relative}
+.dev-mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.22);z-index:2}
+.dev-fill{position:absolute;top:1px;height:calc(100% - 2px);border-radius:1px}
+/* SVG 图表面板 */
+.chart-panel{background:var(--q-panel-deep);border:1px solid var(--q-border-deep);border-radius:3px;padding:8px;position:relative;overflow:hidden}
+.chart-panel svg{width:100%;height:auto;display:block}
+.chart-panel svg text{font-family:var(--q-font);font-variant-numeric:tabular-nums}
+.q-table td.num,.hbar-val,.idx-price,.idx-pct,.senti-chip .v{font-variant-numeric:tabular-nums}
+.chart-cap{font-size:10px;color:var(--q-text-faint);margin-top:6px;line-height:1.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:10px;color:var(--q-text-muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:8px;border-radius:1px;margin-right:5px;vertical-align:middle}
+/* 结论徽章 */
+.fc-verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:3px;font-size:12px;font-weight:700;border:1px solid #1f1f1f;background:#0e0e0e;color:#8a8a8a}
+.fc-verdict.up{color:var(--q-up);border-color:rgba(239,83,80,.35);background:rgba(239,83,80,.06);box-shadow:0 0 18px rgba(239,83,80,.10)}
+.fc-verdict.down{color:var(--q-down);border-color:rgba(38,166,144,.35);background:rgba(38,166,144,.06)}
+/* 代码块 / 名单 */
+.q-code{background:var(--q-panel-deep);border:1px solid var(--q-border-deep);border-left:2px solid var(--q-cyan);padding:10px 12px;font-size:12px;color:var(--q-t-cyan);letter-spacing:.5px;border-radius:2px}
+.q-foot{font-size:10px;color:var(--q-text-ghost);text-align:center;padding:20px 0 0;line-height:1.8}
+.q-sec-id{font-size:10px;color:var(--q-text-ghost);letter-spacing:1px}
+.q-divider{height:1px;background:var(--q-border);margin:14px 0}
+/* ---------- 字号放大层（统一上调正文与标签，保持布局） ---------- */
+body{font-size:14px}
+.q-topbar{font-size:12px}
+.window-header{font-size:14px}
+.window-title{font-size:16px}
+.q-tag{font-size:13px}
+.q-hint{font-size:13px}
+.q-card-title{font-size:14px}
+.q-note{font-size:14px}
+.q-list{font-size:14px}
+.q-list li::before{font-size:12px}
+.q-badge{font-size:12px}
+.q-table{font-size:13px}
+.q-table th{font-size:12.5px}
+.q-table td{line-height:1.65}
+.idx-name{font-size:13px}
+.idx-code{font-size:11px}
+.idx-price{font-size:24px}
+.idx-pct{font-size:15px}
+.idx-amt{font-size:12px}
+.senti-chip .k{font-size:12px}
+.senti-chip .k .sub{font-size:11px}
+.senti-chip .v{font-size:26px}
+.senti-chip .v small{font-size:13px}
+.hbar-row,.dev-row{font-size:13px}
+.hbar-val{font-size:13px}
+.chart-cap{font-size:12.5px}
+.legend{font-size:12px}
+.fc-verdict{font-size:14px}
+.q-code{font-size:14px}
+.q-foot{font-size:12px}
+.q-sec-id{font-size:12px}
+/* SENTI-05 三列等高居中：外框由 grid 拉伸，内容垂直居中 */
+.senti-cell{display:flex;flex-direction:column;justify-content:center}
+@media print{
+  body{background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q-topbar{position:static}
+  .quant-window{break-inside:avoid;box-shadow:none}
+  .q-page{padding:8px}
+}
+</style>
+</head>
+<body class="grid-bg">
+
+<div class="q-topbar">
+  <div class="q-group">
+    <span>QUANTUM-CORE / A股选股研判</span>
+    <span>状态: <span class="q-c-green">已生成</span></span>
+    <span id="tb-date">----</span>
+    <span>节点: <span class="q-c-purple">REPORT</span></span>
+  </div>
+  <div class="q-group right">
+    <span>数据源: MD / PDF 同口径</span>
+    <span id="tb-time">00:00:00</span>
+  </div>
+</div>
+
+<div class="q-page" id="app"></div>
+
+<script>
+/* ==========================================================================
+   ▼▼▼ 唯一需要替换的数据区：DATA:START ... DATA:END ▼▼▼
+   复制本模板 → 用新一天的结构化数据替换 REPORT 对象 → 另存为
+   Report/日期+市场分析报告.html。所有图表与文字均由 REPORT 渲染。
+   ========================================================================== */
+/* DATA:START */
+const REPORT = {
+  "meta": {
+    "date": "2026-12-31",
+    "title": "A 股市场分析报告",
+    "subtitle": "数据日期：2026-12-31 ｜ 分析对象：全市场 ｜ 报告类型：每日市场与板块研判",
+    "predictDate": "2027-01-04",
+    "generatedNote": "数据源：同日 MD / PDF 报告与当日交付物，未重跑选股"
+  },
+  "conclusion": {
+    "sentiment": 62,
+    "sentimentLabel": "偏乐观（赚钱效应显著回升，但未至亢奋）",
+    "risk": "中",
+    "confidence": 36,
+    "trend": "上涨",
+    "position": "四成左右",
+    "shForecast": "涨（概率 51%）｜预测置信度 32 / 100",
+    "headline": "放量普涨收官 + 高低切倒置",
+    "narrative": "今日形态为「2026 年最后一个交易日的放量普涨收官 + 成交 1.32 万亿元、较上一交易日增量 608 亿元 + 超 4700 只上涨、仅 700 余只下跌、上涨占比约 87% + 涨停 77 至 80 家多于跌停 16 家、封板率 77.67%、昨日涨停表现 +2.74% + 六指数全线上涨且中小盘明显更强，中证 1000 涨 2.18%、中证 500 涨 2.11%、深证成指涨 1.68%，对比上证指数涨 0.76%、上证 50 涨 0.80%、沪深 300 涨 0.89% + AI 安全与信创全面爆发，软件开发涨 7.06%、IT 服务涨 6.94%、网络安全涨 6.98%、计算机涨 6.16%、工业金属涨 6.31%、有色金属涨 4.26%、后量子密码涨 12.39% + 银行逆市走低、房地产与造纸与厨卫电器与陆路运输跌幅居前 + 主力资金转为大额净流入 + 隔夜美股三连跌、费城半导体指数跌 1.49%、美联储 12 月会议纪要强鹰派，A 股放量普涨已脱离外盘传导」。这不是 12-30「权重红、账户绿」的延续，而是年末最后一次、也是最彻底的一次高低切倒置：资金从报价单、运价表与股息表那一端整体撤出，集中涌向有事件催化、有涨停潮、有扩散效应的 AI 安全与国产软件主线。放量 608 亿元换来的是广度从约 25% 跃升至约 87% 的增量入场，与昨日「放量对应调仓而非增量」形成明确区别。但收官日的主线爆发叠加上四天元旦假期的信息真空，次日方向不能由当日强度外推，全市场方向判断按既有纪律框架继续压到噪声级异向、置信压 30 附近，不宣称风格可判，也不因普涨上修把握。",
+    "kpi": [
+      {
+        "k": "两市成交额",
+        "v": "1.32 万亿",
+        "c": "q-c-cyan"
+      },
+      {
+        "k": "成交增量",
+        "v": "+608 亿",
+        "c": "q-c-up"
+      },
+      {
+        "k": "上涨家数占比",
+        "v": "≈87%",
+        "c": "q-c-up"
+      },
+      {
+        "k": "涨停 / 跌停",
+        "v": "77~80 / 16",
+        "c": "q-c-up"
+      },
+      {
+        "k": "封板率",
+        "v": "77.67%",
+        "c": "q-c-yellow"
+      },
+      {
+        "k": "连板高度",
+        "v": "7 板",
+        "c": "q-c-purple"
+      },
+      {
+        "k": "昨日涨停表现",
+        "v": "+2.74%",
+        "c": "q-c-up"
+      },
+      {
+        "k": "六指数",
+        "v": "全线收红",
+        "c": "q-c-up"
+      }
+    ]
+  },
+  "indices": [
+    {
+      "name": "上证指数",
+      "code": "000001",
+      "price": "3,610.97",
+      "pct": 0.7647,
+      "amt": "+27.40"
+    },
+    {
+      "name": "深证成指",
+      "code": "399001",
+      "price": "10,497.77",
+      "pct": 1.6814,
+      "amt": "+173.59"
+    },
+    {
+      "name": "上证50",
+      "code": "000016",
+      "price": "2,817.38",
+      "pct": 0.8013,
+      "amt": "+22.40"
+    },
+    {
+      "name": "沪深300",
+      "code": "000300",
+      "price": "3,985.80",
+      "pct": 0.893,
+      "amt": "+35.28"
+    },
+    {
+      "name": "中证500",
+      "code": "000905",
+      "price": "6,444.33",
+      "pct": 2.1064,
+      "amt": "+132.95"
+    },
+    {
+      "name": "中证1000",
+      "code": "000852",
+      "price": "6,007.67",
+      "pct": 2.1819,
+      "amt": "+128.28"
+    }
+  ],
+  "macro": {
+    "items": [
+      {
+        "k": "经济周期位置",
+        "v": "2026 年收官交易日结束，1 月 1 日至 1 月 3 日元旦休市，1 月 4 日星期一起照常开市（沪深北交易所 2026 年 12 月 23 日公告）。《2027 年关税调整方案》自 2027 年 1 月 1 日起实施，对 936 项商品实施低于最惠国税率的进口暂定税率；2027 年以旧换新政策扩容、六部门促内需政策组合加码等均在年初落地，构成节后政策观察窗口。12 月官方制造业 PMI 与美联储 12 月货币政策会议纪要同日出炉，前者属国内基本面读数，后者成为隔夜外盘的主导变量。政策属外生变量，节前读数无法预判假期的政策增量（纪律 20），但中期政策不确定性较低，构成下方托底而非上攻授权。"
+      },
+      {
+        "k": "货币政策 / 财政政策倾向",
+        "v": "央行 12 月 31 日开展 9935 亿元隔夜逆回购操作、操作利率 1.25%，当日有 2115 亿元到期，实现净投放 7820 亿元，但收评口径显示今日资金面偏紧；现券收益率基本上涨，国债期货全线收跌，30 年期主力合约跌 0.59%、10 年期跌 0.21%、5 年期跌 0.13%、2 年期跌 0.05%。债市走弱与权益放量普涨同日出现，指向资金在跨年之后的风险偏好回升，而非单纯流动性宽松驱动。海外方面，美联储 12 月 8 日至 9 日货币政策会议纪要显示，与会者一致支持加息 25 个基点、将联邦基金利率目标区间上调至 4% 至 4.25%，几乎所有委员认为在基准经济预期下进一步加息可能适宜，多数委员认为通胀向 2% 目标回落的进程已陷入停滞，个别委员提出若通胀无令人信服的改善则单次加息幅度可能超过 25 个基点。多家国际投行调整预期，高盛将 2027 年加息路径预期调整为年内两次、每次 25 个基点并将首次加息时点提前至 1 月，瑞穗预计年内两次之外 2027 年再加 75 个基点，摩根士丹利预计 1 月、3 月、4 月分别加息 25 个基点。高估值成长的远期现金流定价仍受利率抬升压制，但今日 A 股并未跟随该逻辑定价。"
+      },
+      {
+        "k": "国际环境影响",
+        "v": "隔夜美股三大指数录得三连跌，道琼斯工业平均指数跌 0.98% 报 49962.45 点、跌破 5 万点关口，标普 500 指数跌 0.84% 报 7331.39 点，纳斯达克指数跌 0.83% 报 24729.82 点；费城半导体指数跌 1.49% 报 9491.35 点、30 只成分股 2 涨 28 跌，英伟达跌 2.46%、Meta 跌 2.34%、谷歌跌 1.19%、苹果跌 1%、亚马逊跌 0.78%，特斯拉涨 0.86%、微软涨 0.07%；万得美国科技七巨头指数跌 1.05%。网络安全板块逆市创历史新高，Global X 网络安全 ETF 涨超 4%，CrowdStrike、Palo Alto、Fortinet 分别涨超 3%，Netskope 涨超 8%、Datadog 涨超 3%，成为 A 股 AI 安全主线的直接外围映射。中概股整体回调，纳斯达克中国金龙指数跌 0.89%，但万得中概科技龙头指数逆势涨 0.16%。国际油价显著下跌，纽约商品交易所 2 月交货轻质原油期货跌 3.26% 收于每桶 76.36 美元、布伦特原油跌 2.62% 收于每桶 87.03 美元；COMEX 2 月黄金期货跌 0.23% 报 3548.1 美元每盎司、3 月白银期货跌 0.43%；LME 铝跌 2% 至 2499 美元每吨创 18 个月最低，铜涨 0.6% 至 11986.50 美元每吨。因元旦假期，韩股与日股于 2026 年 12 月 31 日至 2027 年 1 月 1 日休市。外盘读数与 A 股当日走势完全背离，是「外盘不可外推」的又一次验证（纪律 19、24、26、28 的边界）。"
+      },
+      {
+        "k": "风险偏好",
+        "v": "全市场主力资金转为大额净流入，但各口径分歧明显：同花顺收评口径下大盘净流入 302.95 亿元、上证净流入 108.44 亿元、深证净流入 194.51 亿元、创业板净流入 54.41 亿元，机构净流入 448.23 亿元、主力资金净流入 412.52 亿元、大户资金净流入 217.74 亿元、散户资金净流入 110.16 亿元；A 股行情指标口径下主力净流入合计 263.10 亿元。概念口径下主力资金净流入前三为人工智能 194.66 亿元、机器人概念 171.07 亿元、DeepSeek 概念 166.73 亿元，网安个股分散在上述概念与计算机行业之中。杠杆资金提供旁证：截至 12 月 30 日沪深北三市融资余额 21510.17 亿元、当日减少 81.16 亿元，分行业仅 3 个申万一级行业获融资净买入，计算机以 1.46 亿元居首，银行 0.93 亿元、社会服务 0.19 亿元；计算机是唯一获融资净买入且金额最高的行业，而银行虽有小幅净买入、股价却在 31 日逆市下跌，说明融资盘加仓与二级市场即时定价并不同步。三套资金口径分歧达一倍以上，本报告只采方向与结构一致部分，不写死单一总数。"
+      }
+    ],
+    "news": [
+      {
+        "title": "AI 安全事件密集爆发：内地首次出现金融业被 AI 黑客攻击，50 多家第三方支付机构银企直连业务端口所涉结算账户遭借助 AI 工具入侵、个别企业账户资金被盗划数百万元；谷歌母公司 Alphabet 披露黑客在圣诞节期间入侵其用于测试 AI 模型的云端环境、窃取 Gemini 4 Hydrogen 与 Gemini 4 Carbon 两款模型代码副本并已向美国证券交易委员会提交监管文件、与 FBI 合作调查；Anthropic 首席执行官宣布新年将安全列为最高优先、下一代模型预训练至少推迟六周",
+        "nature": "利好（对 AI 安全）/ 利空（对支付与金融机构安全成本）",
+        "scope": "网络安全与信创与 AI 应用",
+        "sectors": "受益：网络安全、后量子密码、数据安全、软件开发、IT 服务、计算机设备、信创、AI 编程；奇安信 20cm 涨停、盛邦安全 20cm 涨停、迪普科技 20.01%、三六零涨停、天融信涨停、用友网络涨停"
+      },
+      {
+        "title": "高盛销售与交易部门评估全球网络安全支出正从可推迟的 IT 升级转变为难以延期的刚性投资，预计全球网络安全市场规模从 2026 年 3080 亿美元增长至 2029 年 4300 亿美元以上、年均增速约 12%，其中与 AI 相关的安全支出年增速或达 45% 至 50%；AI 攻击频次激增 91 倍",
+        "nature": "利好",
+        "scope": "网络安全产业中期空间",
+        "sectors": "受益：网络安全、数据安全、商用密码、IT 服务；受损：需前置安全支出且难以转嫁的支付机构与银行"
+      },
+      {
+        "title": "美联储 12 月会议纪要释放强烈鹰派信号，一致支持加息 25 个基点、几乎所有委员支持后续继续加息；美股三连跌、费城半导体指数跌 1.49%、英伟达跌 2.46%；国际油价跌 3.26%、LME 铝跌 2% 创 18 个月最低",
+        "nature": "利空",
+        "scope": "全球风险偏好与成长定价",
+        "sectors": "承压：半导体、存储、光模块、高估值成长、油价链；受益：网络安全逆市创新高、黄金守住关键支撑"
+      },
+      {
+        "title": "中国支付清算协会将向银行机构和支付机构提示风险、通报有关情况，督促全面排查风险隐患、强化异常交易监测、及时采取风险防控措施，并提示相关企业尽快修复安全漏洞",
+        "nature": "中性偏空（对机构）/ 利好（对安全厂商）",
+        "scope": "支付与金融 IT",
+        "sectors": "承压：银行、第三方支付、陆路运输与公路等红利防御；受益：安全厂商的排查改造与增购订单"
+      },
+      {
+        "title": "因元旦假期，1 月 1 日至 1 月 3 日休市、1 月 4 日起照常开市；《2027 年关税调整方案》自 1 月 1 日起实施，对 936 项商品实施低于最惠国税率的进口暂定税率",
+        "nature": "中性",
+        "scope": "全市场交易节奏与年初政策窗口",
+        "sectors": "节后信息真空期，方向由假期外盘与节后量能主导"
+      }
+    ]
+  },
+  "sectorDiag": {
+    "strong": [
+      {
+        "name": "网络安全与后量子密码与数据安全",
+        "dir": "强",
+        "phase": "加速",
+        "persistence": "中至强",
+        "logic": "后量子密码涨 12.39%、VPN 涨 9.56%、电子签名涨 8.60%、数据安全涨 7.77%、网络安全涨 6.98%；80 只涨停中计算机行业占 34 只，天融信 15 天 7 板、奇安信与盛邦安全与迪普科技 20cm 涨停；谷歌模型代码被窃与支付机构被 AI 入侵构成有日期、有监管文件的事件链，高盛给出 2029 年 4300 亿美元市场空间；池内软件开发 19 只均 +7.762% 且 100% 上涨、IT 服务 13 只均 +5.908% 且 100% 上涨、计算机设备 8 只均 +4.762% 且 100% 上涨"
+      },
+      {
+        "name": "软件开发与 IT 服务与计算机设备（信创与国产软件）",
+        "dir": "强",
+        "phase": "加速",
+        "persistence": "中至强",
+        "logic": "软件开发涨 7.06%、IT 服务Ⅱ 涨 6.94%、计算机涨 6.16%、国产软件涨 5.96%、信创涨 6.50%、华为算力涨 6.10%；用友网络与三六零与紫光股份与常山北明涨停，宝信软件涨 8.71%、赛意信息涨 8.29%、中国软件涨 6.89%；计算机行业融资净买入 1.46 亿元居首、人工智能 194.66 亿元主力净流入居首；池内计算机一级 40 只均 +6.559%、上涨比 100%，是池内最强一级"
+      },
+      {
+        "name": "工业金属与有色金属与贵金属",
+        "dir": "强",
+        "phase": "启动",
+        "persistence": "中",
+        "logic": "工业金属涨 6.31%、有色金属涨 4.26%，江西铜业涨 9.56%、西部矿业与北方铜业涨停、云南铜业涨 7.35%、盛屯矿业涨 8.73%、紫金矿业涨 8.90%；LME 铜涨 0.6% 至 11986.50 美元每吨提供外围支撑，LME 铝跌 2% 构成内部分歧；池内有色金属一级 17 只均 +4.246% 且 100% 上涨、工业金属二级 6 只均 +6.229%、贵金属二级 1 只 +8.897%"
+      },
+      {
+        "name": "通信设备与通信服务与半导体",
+        "dir": "强",
+        "phase": "启动",
+        "persistence": "中",
+        "logic": "通信服务涨 5.482%、通信设备涨 5.739%、半导体二级池内 4 只均 +5.853%，共进股份涨 5.04%、中兴通讯涨 4.41%、华测导航涨 4.79%；华为昇腾涨 6.61%、华为鲲鹏涨 6.89%、国产操作系统涨 6.60% 形成自主可控共振；池内通信一级 17 只均 +5.603%、上涨比 94%，电子一级 7 只均 +6.113%、上涨比 100%"
+      },
+      {
+        "name": "汽车零部件与国防军工与发电设备",
+        "dir": "强",
+        "phase": "启动",
+        "persistence": "中",
+        "logic": "汽车零部件池内 4 只均 +6.218%、100% 上涨，收评明确汽车零部件、发电设备、生物科技、航天军工板块涨幅居前；国防军工池内 20 只均 +2.501%、上涨比 100%，军工装备二级 16 只均 +2.485%；电力设备池内 14 只均 +2.373%、上涨比 100%，电池二级 7 只均 +2.516%"
+      }
+    ],
+    "weak": [
+      {
+        "name": "银行",
+        "dir": "弱",
+        "phase": "调整",
+        "persistence": "中",
+        "logic": "收评明确「银行全天走低」「银行、造纸、厨卫电器、房地产下跌」「银行、陆路运输、公路等概念板块跌幅居前」；池内银行二级 6 只全跌、均 −1.577%、中位 −1.408%、上涨比 0%，浦发银行 −1.45%、交通银行 −2.72%、宁波银行 −1.37%；银行获融资净买入 0.93 亿元但股价逆市下跌，属高低切的资金腾挪；池内一级 30 个行业中仅 3 个均值为负，银行为最弱"
+      },
+      {
+        "name": "房地产与造纸与厨卫电器与陆路运输",
+        "dir": "弱",
+        "phase": "调整",
+        "persistence": "中",
+        "logic": "房地产板块表现低迷、华发股份跌停；池内房地产 1 只 −0.413%、造纸 1 只 −0.385%、厨卫电器 1 只 +0.195% 反向、建筑材料一级 3 只均 −0.350%；渔业、家用电器、酒店餐饮等板块跌幅居前；池内交通运输一级 7 只均 +0.158%、上涨比 57%，为池内第三弱一级"
+      },
+      {
+        "name": "公用事业与证券与中药与燃气",
+        "dir": "弱",
+        "phase": "调整",
+        "persistence": "弱",
+        "logic": "池内公用事业 14 只均 +0.861% 但中位仅 +0.369%、电力二级 10 只均 +1.074%；证券二级 7 只均 +0.950%；中药二级 4 只均 +0.090%、中位 −0.128%；燃气二级 4 只均 +0.328%、中位 −0.221%；属普涨日里涨幅靠后的低位防御与滞涨分支，不是空头方向"
+      }
+    ],
+    "valuation": [
+      {
+        "k": "估值合理性",
+        "v": "上证指数市盈率约 16.52 倍、深证成指约 32.68 倍、创业板指约 40.57 倍，与 12-30 的 16.35 / 32.09 / 39.70 倍相比基本持平，说明今日是结构与风险偏好的切换，不是估值系统性重估。涨的方向是有事件催化与资金合力的 AI 安全、信创、工业金属，跌的方向是 12-30 刚被抱团的银行与红利资源，杠铃两端在六日内第六次切换，且是主线整体换向而非内部轮动。需要提示的是，网络安全概念中不少个股 5 日涨幅超 30%，奇安信涨近 60%、天融信涨近 50%、中新赛克与启明星辰均涨超 40%，短线已进入加速与情绪透支并存的位置；AI 安全事件的产业逻辑可验证，但事件驱动的涨停潮不等于盈利兑现，估值扩张的持续性依赖节后量能与增量资金，而非当日封板率。全市场成交 1.32 万亿元、增量 608 亿元且超 4700 只上涨，是相对 12-30「放量但仅 1365 只上涨」的实质改善，广度与量能同向构成短期支撑。"
+      },
+      {
+        "k": "轮动方向与节奏",
+        "v": "从 12-30 的「中字头红利资源与电池权重抱团加机器人产业链成批跌停」整体转向「AI 安全与信创全面爆发加银行红利逆市走低」，是 12-29 科技领涨修复、12-30 权重护盘反转之后的第二次杠铃倒置，且这次伴随广度跃升与涨停扩围，比前几次更接近增量入场的普涨。概念端人工智能 194.66 亿元、机器人概念 171.07 亿元、DeepSeek 概念 166.73 亿元主力净流入居前，AI 智能体涨 6.99%、AI 编程涨 6.60%、信创涨 6.50%、AI 应用涨 5.04%、人工智能大模型涨 5.28% 显示热点从「安全」向「应用」扩散；工业金属涨 6.31% 与贵金属爆发说明资源端并未被整体抛弃，而是从钼、稀土等报价单逻辑切向铜、金等外围定价逻辑。80 只涨停、封板率 77.67%、昨日涨停表现 +2.74%，连板高度升至 7 板（天融信 15 天 7 板），情绪指标较 12-30 的涨停 41 至 49 家、跌停 48 至 67 家、连板高度降至 3 板全面反转。按纪律 22，涨停扩围、跌停收敛、主力由分歧转大额净流入三项同时正向，是 12-08 验证过的正向镜像而非退潮启动；但纪律 1 的「0 跌停 + 超 4500 只上涨」延续信号有效期仅 1 日，跨四天假期后不可直接顺延。"
+      }
+    ],
+    "rotationNext": "若节后成交能维持 1.3 万亿元以上、AI 安全主线延续，热点可能沿「安全到应用到算力到国产软硬件」的链条向 IT 服务、计算机设备、通信设备、半导体与华为算力扩散，工业金属与贵金属在 LME 铜价与避险逻辑下仍有弹性；若假期外盘继续回吐、美联储鹰派预期发酵，则资金可能反向回补银行、公用事业等低位防御，AI 安全高位股面临兑现压力。四天假期包含 12 月 31 日晚美股、1 月 2 日美股、芯片法案生效与中方反制、年初政策落地等多个未知变量，节前读数无法预判（纪律 20、24），故本报告不给出节后风格的方向性断言。",
+    "heat": [
+      {
+        "name": "后量子密码",
+        "pct": 12.39
+      },
+      {
+        "name": "VPN",
+        "pct": 9.56
+      },
+      {
+        "name": "电子签名",
+        "pct": 8.6
+      },
+      {
+        "name": "MLOps 概念",
+        "pct": 8.39
+      },
+      {
+        "name": "数据安全",
+        "pct": 7.77
+      },
+      {
+        "name": "软件开发",
+        "pct": 7.06
+      },
+      {
+        "name": "网络安全",
+        "pct": 6.98
+      },
+      {
+        "name": "IT 服务Ⅱ",
+        "pct": 6.94
+      },
+      {
+        "name": "工业金属",
+        "pct": 6.31
+      },
+      {
+        "name": "计算机",
+        "pct": 6.16
+      }
+    ]
+  },
+  "sentiment": {
+    "breadth": {
+      "up": 4700,
+      "down": 700,
+      "upPct": 87
+    },
+    "amount": "1.32",
+    "amountUnit": "万亿",
+    "limitUp": 80,
+    "limitDown": 16,
+    "sealRate": 77.67,
+    "boardHeight": 7,
+    "prevLimitUp": 49,
+    "prevLimitPerf": 2.74,
+    "turnovers": [
+      {
+        "name": "上证指数",
+        "turn": 0.92,
+        "ratio": 1.13
+      },
+      {
+        "name": "深证成指",
+        "turn": 2.13,
+        "ratio": 1.07
+      },
+      {
+        "name": "创业板指",
+        "turn": 2.68,
+        "ratio": 1.1
+      }
+    ],
+    "hotspots": [
+      {
+        "name": "AI 安全与网络安全（事件链清晰、有监管文件与产业空间测算）",
+        "persistence": "强"
+      },
+      {
+        "name": "信创与国产软件（扩散面最广、计算机行业 34 只涨停）",
+        "persistence": "强"
+      },
+      {
+        "name": "工业金属与贵金属（外围定价与涨停共振）",
+        "persistence": "中"
+      },
+      {
+        "name": "AI 应用与 AI 编程与华为算力（热点扩散方向）",
+        "persistence": "中"
+      },
+      {
+        "name": "汽车零部件与航天军工（收评点名涨幅居前）",
+        "persistence": "中"
+      }
+    ],
+    "fearGreed": "由 12-30 的偏谨慎（34 分）回升至偏乐观（62 分），但未至亢奋。理由是上涨广度、涨停扩围、封板率、连板高度、量能增量五项情绪指标同向改善，而跌停收敛与主力转净流入构成正向确认；压制项是四天假期的信息真空、隔夜外盘三连跌与美联储鹰派、以及领涨主线中多只个股 5 日涨幅超 30% 的透支风险。涨停 80 家、封板率 77.67% 属情绪偏热但非极端，历史上极端亢奋往往伴随涨停过百与成交超 1.5 万亿元，今日尚未达到。",
+    "activity": "赚钱效应强：超 4700 只个股上涨、仅 700 余只下跌，上涨家数占比约 87%，较 12-30 的约 25% 跃升约 62 个百分点；涨停 77 至 80 家、跌停 16 家，连板高度升至 7 板。沪深两市成交约 1.32 万亿元、较上一交易日增量 608 亿元，其中上证成交 6041.22 亿元、深证成交 7052.60 亿元、创业板成交 3102.25 亿元。中证 1000 与上证 50 当日涨跌幅相差约 1.38 个百分点，中小盘显著占优，与 12-30「上证 50 强于中证 1000 达 2.32 个百分点」完全反向。收评中有一处把创业板指写作「收跌 1.45%」，与各家收评、basic_info 与新浪实时均显示 +1.45% 不符，判为笔误剔除；涨停跌停与资金口径分歧已注明，只采方向与结构一致部分。",
+    "chips": [
+      {
+        "k": "上涨家数占比",
+        "v": "≈87%",
+        "sub": "较昨日 +62pp",
+        "pct": 87,
+        "c": "q-c-up"
+      },
+      {
+        "k": "两市成交额",
+        "v": "1.32",
+        "sub": "万亿元",
+        "pct": 66,
+        "c": "q-c-cyan"
+      },
+      {
+        "k": "涨停 / 跌停",
+        "v": "80 / 16",
+        "sub": "家",
+        "pct": 83,
+        "c": "q-c-up"
+      },
+      {
+        "k": "封板率",
+        "v": "77.67%",
+        "sub": "情绪",
+        "pct": 77.67,
+        "c": "q-c-yellow"
+      },
+      {
+        "k": "连板高度",
+        "v": "7 板",
+        "sub": "天融信 15 天 7 板",
+        "pct": 70,
+        "c": "q-c-purple"
+      }
+    ]
+  },
+  "sectorForecast": {
+    "bull": [
+      {
+        "name": "计算机（软件开发与 IT 服务）",
+        "reason": "AI 安全事件链清晰、计算机行业 34 只涨停、融资净买入居首、人工智能概念净流入 194.66 亿元；池内软件开发 19 只全涨均 +7.762%",
+        "confidence": 8,
+        "risk": "多股 5 日涨幅超 30%，节后兑现压力大"
+      },
+      {
+        "name": "通信（通信服务与通信设备）",
+        "reason": "自主可控与华为算力共振，池内通信一级 17 只均 +5.603%、上涨比 94%，通信服务与通信设备二级均 100% 上涨",
+        "confidence": 7,
+        "risk": "隔夜费半跌 1.49%、光模块承压"
+      },
+      {
+        "name": "电子（半导体与国产软硬件）",
+        "reason": "池内电子一级 7 只均 +6.113%、半导体二级 4 只均 +5.853%，华为昇腾与国产操作系统概念涨超 6%",
+        "confidence": 7,
+        "risk": "美联储鹰派与费半回落压制远期定价"
+      },
+      {
+        "name": "有色金属（工业金属与贵金属）",
+        "reason": "工业金属涨 6.31%、LME 铜涨 0.6%，池内 17 只全涨均 +4.246%、工业金属二级 6 只均 +6.229%",
+        "confidence": 7,
+        "risk": "LME 铝跌 2% 创 18 个月最低，内部分歧"
+      },
+      {
+        "name": "传媒（AI 应用与数字媒体）",
+        "reason": "AI 短剧与 AI 应用受主线扩散带动，数字媒体涨 4.46%、AI 应用涨 5.04%，池内传媒 4 只均 +3.749%",
+        "confidence": 6,
+        "risk": "概念跟风成分高，事件证伪即回撤"
+      },
+      {
+        "name": "国防军工（军工装备与航天）",
+        "reason": "收评点名航天军工涨幅居前，池内 20 只均 +2.501% 且 100% 上涨、军工装备二级 16 只均 +2.485%",
+        "confidence": 6,
+        "risk": "与 AI 主线相关性弱，易被抽血"
+      },
+      {
+        "name": "电力设备（电池与电网设备）",
+        "reason": "12-30 电池主力净流入居首的延续，池内 14 只均 +2.373% 且 100% 上涨、电池二级 7 只均 +2.516%",
+        "confidence": 6,
+        "risk": "相对主线偏滞涨，弹性有限"
+      },
+      {
+        "name": "汽车（汽车零部件）",
+        "reason": "收评点名汽车零部件涨幅居前，池内二级 4 只均 +6.218% 且 100% 上涨、一级 7 只均 +5.015%",
+        "confidence": 6,
+        "risk": "样本偏小，池内代表性有限"
+      }
+    ],
+    "bear": [
+      {
+        "name": "银行",
+        "reason": "收评明确全天走低，池内二级 6 只全跌均 −1.577%、上涨比 0%，是池内最弱一级；高低切中被抽血",
+        "confidence": 8,
+        "risk": "若假期外盘扰动，红利防御可能快速回补"
+      },
+      {
+        "name": "房地产",
+        "reason": "华发股份跌停、板块表现低迷，池内 1 只 −0.413%，一级房地产为池内三个负值行业之一",
+        "confidence": 6,
+        "risk": "池内样本仅 1 只，代表性弱"
+      },
+      {
+        "name": "交通运输（陆路运输与公路）",
+        "reason": "收评点名陆路运输、公路跌幅居前，池内一级 7 只均 +0.158%、上涨比 57%，为第三弱一级",
+        "confidence": 5,
+        "risk": "池内港口航运 3 只仍均 +0.907%，细分不同向"
+      },
+      {
+        "name": "家用电器与食品饮料",
+        "reason": "厨卫电器、渔业、酒店餐饮跌幅居前，池内家用电器 1 只 +0.195%、食品饮料 2 只均 +0.345%，属普涨日滞涨端",
+        "confidence": 5,
+        "risk": "池内样本极小，方向由新闻口径主导"
+      }
+    ],
+    "neutral": [
+      {
+        "name": "公用事业",
+        "reason": "池内 14 只均 +0.861% 但中位仅 +0.369%，电力二级 +1.074%、燃气二级中位 −0.221%，内部分化且属低位防御"
+      },
+      {
+        "name": "非银金融",
+        "reason": "池内 10 只均 +1.010%、上涨比 80%，证券二级 7 只均 +0.950%，跟随大盘但无独立催化"
+      },
+      {
+        "name": "医药生物",
+        "reason": "池内 28 只均 +2.716%、上涨比 82%，生物制品 +3.484% 与中药 +0.090% 分化明显，方向取决于节后主线是否扩散"
+      }
+    ],
+    "rotation": [
+      {
+        "name": "网络安全与 AI 安全",
+        "phase": "强势",
+        "logic": "事件链有监管文件与产业空间测算，涨停潮、连板高度 7 板、封板率 77.67% 构成情绪确认，外围网络安全 ETF 创新高形成映射",
+        "window": "节后首日至 3 个交易日",
+        "advice": "只做低位补涨与回踩承接，不追 5 日涨幅超 30% 的高位股"
+      },
+      {
+        "name": "信创与国产软件与 AI 应用",
+        "phase": "潜力",
+        "logic": "计算机行业 34 只涨停且热点由安全向应用、编程、算力扩散，计算机是唯一获融资净买入且金额最高的行业",
+        "window": "节后 1 至 2 周",
+        "advice": "关注扩散顺序与量能配合，主线不退则沿链条低吸"
+      },
+      {
+        "name": "工业金属与贵金属",
+        "phase": "潜力",
+        "logic": "铜价与涨停共振、资源端从钼稀土报价单逻辑切向外围定价逻辑，但 LME 铝创 18 个月最低显示内部分歧",
+        "window": "节后 1 周",
+        "advice": "只取池内 100% 上涨且评分头部的标的"
+      },
+      {
+        "name": "银行与红利资源",
+        "phase": "衰退",
+        "logic": "12-30 抱团的中字头、银行保险、白酒、钢铁煤炭在收官日整体被高低切抽出，银行池内 6 只全跌",
+        "window": "节后首周",
+        "advice": "规避，待外盘扰动或主线兑现时再评估防御回补"
+      }
+    ],
+    "heat": {
+      "hottest": [
+        {
+          "name": "后量子密码",
+          "pct": 12.39
+        },
+        {
+          "name": "VPN",
+          "pct": 9.56
+        },
+        {
+          "name": "电子签名",
+          "pct": 8.6
+        },
+        {
+          "name": "MLOps 概念",
+          "pct": 8.39
+        },
+        {
+          "name": "数据安全",
+          "pct": 7.77
+        }
+      ],
+      "warming": [
+        {
+          "name": "软件开发",
+          "pct": 7.06
+        },
+        {
+          "name": "网络安全",
+          "pct": 6.98
+        },
+        {
+          "name": "IT 服务Ⅱ",
+          "pct": 6.94
+        },
+        {
+          "name": "工业金属",
+          "pct": 6.31
+        },
+        {
+          "name": "计算机",
+          "pct": 6.16
+        }
+      ],
+      "cooling": [
+        "银行",
+        "陆路运输与公路",
+        "造纸与厨卫电器"
+      ]
+    }
+  },
+  "indexForecast": {
+    "date": "2027-01-04（星期一）",
+    "note": "预测日期因 1 月 1 日至 1 月 3 日元旦休市而顺延，非次日自然日；六项概率极差 2 个百分点、置信 30 至 32，属刻意压低的噪声级异向框架。",
+    "items": [
+      {
+        "name": "上证指数",
+        "dir": "上涨",
+        "prob": 51,
+        "conf": 32,
+        "range": "−1.20% ~ +1.30%",
+        "lo": -1.2,
+        "hi": 1.3,
+        "reason": "放量普涨、广度约 87%、主力转大额净流入构成短期支撑，但四天假期与外盘三连跌打折"
+      },
+      {
+        "name": "深证成指",
+        "dir": "上涨",
+        "prob": 51,
+        "conf": 31,
+        "range": "−1.60% ~ +1.60%",
+        "lo": -1.6,
+        "hi": 1.6,
+        "reason": "成长权重集中且 AI 主线扩散弹性大，隔夜费半跌 1.49% 与美联储鹰派构成对冲"
+      },
+      {
+        "name": "上证50",
+        "dir": "下跌",
+        "prob": 49,
+        "conf": 32,
+        "range": "−1.10% ~ +1.10%",
+        "lo": -1.1,
+        "hi": 1.1,
+        "reason": "银行保险白酒权重高，今日银行逆市跌且红利被高低切抽出，仅给噪声级偏空"
+      },
+      {
+        "name": "沪深300",
+        "dir": "上涨",
+        "prob": 51,
+        "conf": 31,
+        "range": "−1.30% ~ +1.35%",
+        "lo": -1.3,
+        "hi": 1.35,
+        "reason": "含电子通信医药成长权重可受益于主线扩散，但银行权重拖累使幅度受限"
+      },
+      {
+        "name": "中证500",
+        "dir": "下跌",
+        "prob": 49,
+        "conf": 30,
+        "range": "−1.60% ~ +1.70%",
+        "lo": -1.6,
+        "hi": 1.7,
+        "reason": "今日已涨 2.11% 透支部分弹性，跨假期后高位兑现与均值回归压力，按纪律 8 不外推风格"
+      },
+      {
+        "name": "中证1000",
+        "dir": "上涨",
+        "prob": 51,
+        "conf": 30,
+        "range": "−1.80% ~ +1.90%",
+        "lo": -1.8,
+        "hi": 1.9,
+        "reason": "题材扩散与 80 家涨停的赚钱效应利于小盘，但单日风格不可外推，仅噪声级偏多"
+      }
+    ],
+    "support": [
+      "成交 1.32 万亿元、增量 608 亿元且超 4700 只上涨、仅 700 余只下跌，广度约 87% 较 12-30 的约 25% 跃升约 62 个百分点，是量能与广度同向的实质改善（强度：强）",
+      "涨停 77 至 80 家显著多于跌停 16 家、封板率 77.67%、昨日涨停表现 +2.74%、连板高度升至 7 板，情绪指标五项同向改善（强度：中至强）",
+      "主力资金由分歧转为大额净流入，同花顺口径主力净流入 412.52 亿元、机构净流入 448.23 亿元，人工智能 194.66 亿元、机器人概念 171.07 亿元、DeepSeek 概念 166.73 亿元净流入居前（口径分歧达一倍以上，只采方向，强度：中）",
+      "涨停扩围、跌停收敛、主力转净流入三项同时正向，符合纪律 22 的正向镜像（12-08 验证），不是退潮启动（强度：中）",
+      "AI 安全事件链有监管文件与产业空间测算，外围网络安全板块逆市创新高，主线具备可追溯的产业逻辑而非纯情绪（强度：中）"
+    ],
+    "resist": [
+      "隔夜美股三连跌，道指 −0.98% 跌破 5 万点、纳指 −0.83%、费半 −1.49%、英伟达 −2.46%，美联储 12 月纪要强鹰派、几乎所有委员支持继续加息，高盛等投行将首次加息时点提前至 1 月（强度：中至强）",
+      "四天元旦假期形成信息真空，含 12 月 31 日晚美股、1 月 2 日美股、芯片法案 1 月 1 日自动生效与中方反制、年初政策落地，节前读数无法预判（纪律 20、24，强度：强）",
+      "领涨主线中多只个股 5 日涨幅超 30%，奇安信近 60%、天融信近 50%，短线加速与情绪透支并存（强度：中）",
+      "央行净投放 7820 亿元但资金面偏紧、国债期货全线收跌、30 年期主力跌 0.59%，融资余额减少 81.16 亿元且仅 3 个行业获融资净买入，杠杆资金并未同步扩张（强度：中）",
+      "成交 1.32 万亿元未突破 2 万亿元的连续放量趋势确认分水岭，纪律 1 的「0 跌停 + 超 4500 只上涨」延续信号有效期仅 1 日，跨假期后不可顺延（强度：中）"
+    ],
+    "differences": [
+      "上证 50 权重高度集中于银行、保险、白酒，今日银行被高低切抽出、池内 6 只全跌均 −1.577%，故给噪声级偏空",
+      "沪深 300 虽同样含银行权重，但电子、通信、医药等成长权重占比更高，可受益于 AI 主线扩散，故给偏多但幅度受限",
+      "深证成指成长权重最集中，主线延续时弹性最大，同时受隔夜费半回落压制，故概率与置信均取中性偏多",
+      "中证 500 与中证 1000 今日分别涨 2.11% 与 2.18% 为六项最强，但按纪律 8「单日风格不可外推」与纪律 28「异向只解决不六项同向、不解决哪边涨」，不给中小盘指定同向方向，而是把两项拆成微弱反向、概率压 49 与 51、置信压 30，把命中交给方向而非风格。刻意不按大小盘机械划线：上证 50 判跌而沪深 300 判涨、中证 500 判跌而中证 1000 判涨"
+    ],
+    "keyVars": [
+      "假期内美股与费城半导体指数累计涨跌",
+      "美联储官员表态与 1 月加息预期",
+      "芯片法案 1 月 1 日生效后的中方反制口径",
+      "1 月 4 日开盘前的国内政策与 PMI 后续解读",
+      "节后首日成交能否维持 1.3 万亿元以上",
+      "AI 安全主线能否延续与涨停家数能否维持在 60 家以上",
+      "连板高度与炸板率、银行与红利是否回补、广度能否维持在 60% 以上"
+    ],
+    "history": "近十二日命中在 0/6 至 4/6 之间反复、累计稳定 46.6% 至 46.9%，属近随机窗口；6/6 靠趋势确认、0/6 全是单边或风格外推，跌多反抽比涨多回调可靠。12-30 采用同样的噪声级异向框架（概率 49 至 51、置信 30 至 32）得 3/6，12-31 出现六项同向普涨，印证「异向只解决不六项同向，不解决哪边涨」（纪律 28）。概率校准显示 55% 至 65% 档命中仅 11%（样本 9），故任何大于 55% 的声称不可信，本次一律压回 50 附近、置信压 30 附近。样本量有限，历史类比仅作约束而非方向依据。",
+    "scenarios": [
+      {
+        "name": "乐观",
+        "prob": 25,
+        "trigger": "假期外盘企稳或反弹、AI 安全主线节后延续、成交站上 1.3 万亿元且涨停维持 60 家以上、广度维持 60% 以上",
+        "action": "可沿用评分头部建仓，但只取回踩承接不追高位股"
+      },
+      {
+        "name": "基准",
+        "prob": 26,
+        "trigger": "无新增外部冲击，节后缩量震荡、结构分化，指数小幅收红而个股涨跌互现",
+        "action": "维持四成左右仓位，只取评分 0.72 以上标的"
+      },
+      {
+        "name": "悲观",
+        "prob": 49,
+        "trigger": "假期美股继续回吐或美联储鹰派发酵、芯片法案反制升级、节后首日高位主线兑现、成交回落至 1.1 万亿元以下",
+        "action": "降仓并规避 5 日涨幅超 30% 的加速股，等待缩量止跌信号"
+      }
+    ],
+    "selfCheck": "三档概率之和为 100%，且乐观 25% 加基准 26% 等于 6.1 中上证指数上涨概率 51%，悲观 49% 对应下跌概率 49%，与表内自洽。表下注明下跌概率：判跌的上证50 下跌概率 51%、中证500 下跌概率 51%；判涨各项的下跌概率分别为上证 49%、深成 49%、沪深 300 49%、中证 1000 49%。"
+  },
+  "declining": {
+    "items": [
+      {
+        "name": "银行（二级）",
+        "basis": "三条件齐备：①多家收评明确点名「银行全天走低」「银行、造纸、厨卫电器、房地产下跌」「银行、陆路运输、公路等概念板块跌幅居前」；②二级预跑命中 6 只且 6 只全跌、均 −1.577%、中位 −1.408%、上涨比 0%，与独立统计完全一致；③一级银行 −1.577% 同向，为池内 30 个一级行业中最弱、仅 3 个负值行业之一。与 12-11、12-22「半导体」二级三条件齐备同构",
+        "confidence": "8/10"
+      }
+    ],
+    "scriptNames": "银行",
+    "conditions": [
+      "① 收评明确点名银行全天走低、跌幅居前",
+      "② 二级预跑命中 6 只且全跌，均 −1.577%、上涨比 0%，与独立统计完全一致",
+      "③ 一级银行同名同向且为池内最弱（30 个一级中仅 3 个负值）"
+    ],
+    "crossCheck": "候选池 275 只、30 个一级行业中 27 个均值为正、3 个为负（银行 −1.577%、房地产 −0.413%、建筑材料 −0.350%），普涨程度极高，天然不共振的多数方向已被排除。新闻点名的其余空头细分逐一核对：造纸命中 1 只 −0.385% 同向，但所属一级轻工制造 +1.507% 反向，属细分错配，保留；厨卫电器命中 1 只 +0.195% 反向，保留；房地产命中 1 只 −0.413% 同向、一级同名同向，但样本仅 1 只且属极小样本噪声，不具备「共振」统计意义，保留扣分；网络安全、陆路运输、公路、渔业、酒店餐饮等概念名在池内同花顺行业层级 0 命中，属典型概念名与行业层级错配，保留。按判据优先级「细分错配 大于 一级同向」与「三条件齐备才剔」，仅银行满足全部条件。资金只作佐证：银行 12-30 获融资净买入 0.93 亿元但 31 日股价逆市下跌，说明融资盘与即时定价不同步，不构成反证。本日终止 12-22 剔除后的连续六个不剔日，是 12-22 之后首个三条件齐备的剔除日。"
+  },
+  "advice": {
+    "idea": "以「主线可追溯、池内实测同向、评分头部」三重约束取交集，优先计算机、通信、电子、有色金属四个池内 100% 上涨或接近的一级方向，回避银行与房地产等被高低切抽出的红利防御端。收官日主线加速与四天假期叠加，节后首日以观察量能与主线延续为主，不追高。",
+    "focus": [
+      "计算机（软件开发与 IT 服务）",
+      "通信（通信服务与通信设备）",
+      "电子（半导体与国产软硬件）",
+      "有色金属（工业金属与贵金属）",
+      "传媒（AI 应用）"
+    ],
+    "avoid": [
+      "银行",
+      "房地产",
+      "交通运输中的陆路运输与公路分支"
+    ],
+    "position": "四成左右",
+    "period": "3 至 5 个交易日的短线窗口；本策略口径最接近中证 1000 与中证 500，节后首日若成交回落至 1.1 万亿元以下或涨停腰斩，应主动降仓，不因收官日普涨而满仓过节"
+  },
+  "risks": {
+    "points": [
+      "AI 安全主线的事件驱动属性强，多只个股 5 日涨幅超 30%，节后一旦事件证伪或量能不济，高位股的回撤幅度可能远超指数",
+      "四天元旦假期的信息真空使隔夜外盘、美联储鹰派预期、芯片法案自动生效与中方反制、年初政策等变量都无法在节前定价",
+      "美联储 12 月纪要显示几乎所有委员支持继续加息，多家投行将首次加息时点提前至 1 月，全球成长股估值仍受利率压制",
+      "本次交付的入选名单中亏损股 12 只、占比 8.9%，且有色金属行业入选率 100% 无分层，行业集中度偏高（计算机 33 只、有色金属 17 只、通信 14 只，前三个行业合计 64 只占 47.4%）",
+      "源表样本已被预筛，池内 +3.20% 与全市场普涨方向一致但强度脱钩，池内抗跌或领涨均不能外推为策略能力"
+    ],
+    "falsify": [
+      "假期内费城半导体指数累计回吐 5% 以上或纳斯达克指数跌 2.5% 以上，或出现新增系统性外部冲击，则六项应整体转同向偏弱、本报告异向框架作废",
+      "若 1 月 4 日成交跌回 1.1 万亿元以下且涨停腰斩、跌停陡增、主力由大额净流入转大额净流出三项同时反转，则适用纪律 22 直接判退潮、整体推翻原框架",
+      "若节后首日 AI 安全主线继续大面积涨停且成交站上 1.5 万亿元，则属趋势确认，本报告的噪声级压低把握应上修",
+      "若银行与红利权重快速回补而中小盘转弱，则第七节衰退板块判定被证伪，须整体重建 SECTOR_VIEW 并撤占位（纪律 15、16）"
+    ]
+  },
+  "appendix": {
+    "changeNote": "自本日起，SOP 第二步 2.2 与评分模型的暗盘比偏好整形区间同时由 3 至 27 改为 1 至 45（用户 2026-12-31 确认），其余流程不变。硬筛执行 1 < 暗盘比 < 45，评分整形 max((V-1)/44, 0)^0.7。因此本次漏斗、候选池规模、评分分布与 12-30 及以前的历史数据均为不同口径，不可直接对比；本附录数字为新口径首日基准。",
+    "funnel": [
+      {
+        "stage": "源表有效行",
+        "remain": 606,
+        "cut": "—"
+      },
+      {
+        "stage": "2.1 主力资金>0",
+        "remain": 605,
+        "cut": "1"
+      },
+      {
+        "stage": "2.2 1<暗盘比<45",
+        "remain": 327,
+        "cut": "278"
+      },
+      {
+        "stage": "2.3 5<现价<150",
+        "remain": 275,
+        "cut": "52"
+      },
+      {
+        "stage": "3.3 剔除银行(6只)",
+        "remain": 269,
+        "cut": "6"
+      },
+      {
+        "stage": "4.3 取评分前135",
+        "remain": 135,
+        "cut": "134"
+      }
+    ],
+    "columnsNote": "源表 607 行、25 列，K 列名为「特大单净额(元)」致 prepare_data.py 回退物理第 11 列；逐列核对确认 C 为最新价、D 为所属同花顺行业、E 为主力资金流向、F 为区间涨跌幅、G 为当日涨跌幅、J 为成交额、K 至 N 为四类单净额、Z 与 AA 为暗盘资金与暗盘比，映射正确；仅末尾第 607 行资金列缺失，留空不猜数。剔除后按既定解法新建工作簿重写，落盘 270 行、269 条数据、0 空行、27 列，逐项复核未跳过。池内暗盘比均值 12.970、中位 10.768、最小 1.062、最大 44.021，新区间上下界均生效。",
+    "scoreDist": {
+      "min": 0.7,
+      "max": 0.79,
+      "mean": 0.7281,
+      "p10": 0.7,
+      "p25": 0.71,
+      "median": 0.72,
+      "p75": 0.74,
+      "p90": 0.76,
+      "ge75": 29,
+      "ge72": 89,
+      "lt70": 0
+    },
+    "histBins": [
+      {
+        "label": "≥0.75",
+        "count": 29
+      },
+      {
+        "label": "≥0.72",
+        "count": 89
+      },
+      {
+        "label": "≥0.70",
+        "count": 135
+      },
+      {
+        "label": "<0.70",
+        "count": 0
+      }
+    ],
+    "industryDist": [
+      {
+        "name": "计算机",
+        "count": 33,
+        "rate": "82%"
+      },
+      {
+        "name": "有色金属",
+        "count": 17,
+        "rate": "100% 无分层"
+      },
+      {
+        "name": "通信",
+        "count": 14,
+        "rate": "82%"
+      },
+      {
+        "name": "国防军工",
+        "count": 12,
+        "rate": ""
+      },
+      {
+        "name": "机械设备",
+        "count": 11,
+        "rate": ""
+      },
+      {
+        "name": "电力设备",
+        "count": 10,
+        "rate": ""
+      },
+      {
+        "name": "医药生物",
+        "count": 6,
+        "rate": "21%"
+      },
+      {
+        "name": "基础化工",
+        "count": 6,
+        "rate": ""
+      },
+      {
+        "name": "电子",
+        "count": 4,
+        "rate": ""
+      },
+      {
+        "name": "汽车",
+        "count": 3,
+        "rate": ""
+      },
+      {
+        "name": "传媒",
+        "count": 3,
+        "rate": ""
+      },
+      {
+        "name": "商贸零售",
+        "count": 3,
+        "rate": ""
+      },
+      {
+        "name": "石油石化",
+        "count": 3,
+        "rate": ""
+      },
+      {
+        "name": "非银金融",
+        "count": 3,
+        "rate": ""
+      },
+      {
+        "name": "建筑装饰",
+        "count": 2,
+        "rate": ""
+      }
+    ],
+    "loss": {
+      "pool": 27,
+      "picked": 12,
+      "pct": "8.9%",
+      "rate": "44%"
+    },
+    "riskTags": [
+      "流动性偏低 25",
+      "亏损 21",
+      "涨停追高 7",
+      "亏损兼涨停追高 4",
+      "亏损兼流动性偏低 2",
+      "振幅 15% 至 20% 兼涨停追高 1"
+    ],
+    "downFlat": [
+      "京沪高铁 −1.22% 评分 0.70",
+      "陕鼓动力 −0.84% 评分 0.70",
+      "中国移动 −0.32% 评分 0.71",
+      "中国人保 −0.13% 评分 0.72"
+    ],
+    "top10": [
+      {
+        "name": "紫光国微",
+        "score": 0.79,
+        "industry": "电子"
+      },
+      {
+        "name": "浪潮信息",
+        "score": 0.79,
+        "industry": "计算机"
+      },
+      {
+        "name": "恒生电子",
+        "score": 0.78,
+        "industry": "计算机"
+      },
+      {
+        "name": "共进股份",
+        "score": 0.77,
+        "industry": "通信"
+      },
+      {
+        "name": "远光软件",
+        "score": 0.77,
+        "industry": "计算机"
+      },
+      {
+        "name": "中兴通讯",
+        "score": 0.77,
+        "industry": "通信"
+      },
+      {
+        "name": "中国长城",
+        "score": 0.77,
+        "industry": "计算机"
+      },
+      {
+        "name": "云南铜业",
+        "score": 0.77,
+        "industry": "有色金属"
+      },
+      {
+        "name": "金钼股份",
+        "score": 0.77,
+        "industry": "有色金属"
+      },
+      {
+        "name": "华测导航",
+        "score": 0.77,
+        "industry": "通信"
+      }
+    ],
+    "deliveryCheck": "T.xlsx 135 行 5 列，表头为「股票代码｜评分｜股票简称｜属性｜所属同花顺行业」；评分越界 0、属性非 RecommendA 0、空白行 0、唯一代码 135，与 selected_codes.txt 的 135 行一致。scores.txt 覆盖全池 269 条，scoring_detail.csv 与 Y_scored.xlsx 齐备。相对 12-30（入选均值 0.7099、≥0.75 共 16 只、<0.70 有 43 只、亏损股 6 只、8 个行业无分层），本日入选均值抬升至 0.7281、无 <0.70 标的、无分层行业降至 1 个，评分门槛真实生效且头部质量更好；但口径已变，该对比仅作结构参考，不构成策略改进结论。"
+  },
+  "sourceNote": "本报告市场数据取自新浪实时行情（含 Referer 的指数接口）、东方财富日 K 线接口、中国经济网与证券时报与中国青年网与同花顺收评、basic_info 与 A 股行情指标，多源交叉验证。六指数涨跌幅按「(收盘 - 昨收) / 昨收」精算：上证 +0.7647%、深成 +1.6814%、上证 50 +0.8013%、沪深 300 +0.8930%、中证 500 +2.1064%、中证 1000 +2.1819%。涨停跌停家数存在 77 对 16、80 家（触及 103、封板率 77.67%）、101 对 30 三套口径，主力资金存在 263.10 亿元、302.95 亿元、412.52 亿元三套口径，创业板指有一处收评写作「收跌 1.45%」与其余来源 +1.45% 不符判为笔误，以上均只采方向与结构一致部分，不写死单一总数。检索中未见与当日 3610.97 点、1.32 万亿元不符的旧年份数据混入。",
+  "attribution": {
+    "benchmark": "中证1000",
+    "benchmarkNote": "（6.4 同时指出口径接近中证500；基准预期 −1.80% ~ +1.90%，上涨 51%）",
+    "statement": "本章为报告内容增强项（SOP 3.2.1），参考开源项目的多因子归因与超额收益验真口径，仅使用当日既有产出物：scoring_detail.csv、Y_scored.xlsx、selected_codes.txt、T.xlsx、池内实测与第六节基准预测。所有超额收益均为研究口径的情景预期，不是回测结果、不是收益承诺，不构成投资建议。本章与第六节或第九节冲突时，以第六节与第九节为准。",
+    "style": [
+      {
+        "k": "策略类型",
+        "v": "资金驱动的多因子短线精选",
+        "note": "三道硬筛加 7 因子线性复合分与风险扣分"
+      },
+      {
+        "k": "风险偏好 risk_profile",
+        "v": "平衡",
+        "note": "情绪 62 偏乐观但风险中、置信 36，跨四天假期不进取"
+      },
+      {
+        "k": "持有期 holding_period",
+        "v": "短线 T+3 至 T+5",
+        "note": "对齐 SOP 4.2 的 3 至 5 天短线投资价值"
+      },
+      {
+        "k": "执行风格 execution_style",
+        "v": "多因子偏动量",
+        "note": "主导贡献为资金、行业强度与区间趋势"
+      },
+      {
+        "k": "适用环境 market_regime",
+        "v": "风险偏好回升、节后待确认",
+        "note": "放量普涨收官但存在四天信息真空"
+      },
+      {
+        "k": "容量与流动性",
+        "v": "中等流动性，现价 5 至 150 元",
+        "note": "硬筛 2.3 与换手、成交额口径"
+      },
+      {
+        "k": "本策略口径最接近的基准",
+        "v": "中证1000（次：中证500）",
+        "note": "与 6.4 一致，作为超额收益基准 B"
+      }
+    ],
+    "basis": [
+      "基准 B 取 6.4 判定的中证1000，基准预期取 6.1 该指数的上涨 51% 与区间 −1.80% ~ +1.90%，不另设大盘假设。",
+      "超额等于标的、板块或组合收益减去同期基准 B 收益，窗口为 T+3 与 T+5 两档，对齐 3 至 5 天短线。",
+      "板块与组合均为等权口径，须与第六节市值加权指数区分；板块层判的是板块相对指数的强弱，第六节判的是指数方向。",
+      "参考口径：开源项目以次日开盘价入场、扣 25bp 往返成本、统计一字涨停不可成交比例，用平均超额与跑赢基准比例做事后验真。",
+      "本策略没有 T+N 公开账本与样本外检验，因此本章只给预期超额区间、信心度、触发条件与证伪条件，不宣称胜率、不宣称显著性、不把预期写成实测。",
+      "结构风险：指数涨不等于组合涨，等权组合与市值加权指数可方向背离；池内与全市场可极端脱钩。"
+    ],
+    "scenarios": [
+      {
+        "name": "基准上行",
+        "bench": "+1.0% ~ +1.9%",
+        "port": "+1.2% ~ +3.4%",
+        "excess": "+0.2% ~ +1.5%",
+        "note": "主线延续且量能配合时，资金与行业强度暴露放大组合弹性"
+      },
+      {
+        "name": "基准走平",
+        "bench": "−0.3% ~ +0.3%",
+        "port": "−0.2% ~ +1.0%",
+        "excess": "+0.1% ~ +0.8%",
+        "note": "结构分化日，评分头部的相对偏离是超额的主要来源"
+      },
+      {
+        "name": "基准下行",
+        "bench": "−1.8% ~ −0.5%",
+        "port": "−2.4% ~ −0.3%",
+        "excess": "−0.6% ~ +0.2%",
+        "note": "高位主线兑现与拥挤交易回撤可放大跌幅，超额保护有限"
+      }
+    ],
+    "factorWeights": [
+      {
+        "name": "资金",
+        "weight": "0.22",
+        "family": "liquidity、activity、capital_heat 类",
+        "meaning": "大单净额承接强度"
+      },
+      {
+        "name": "暗盘",
+        "weight": "0.12",
+        "family": "activity、资金动量",
+        "meaning": "隐蔽吸筹的相对强度"
+      },
+      {
+        "name": "当日动量",
+        "weight": "0.13",
+        "family": "momentum",
+        "meaning": "当日涨幅的建设性正向动量"
+      },
+      {
+        "name": "区间趋势",
+        "weight": "0.16",
+        "family": "momentum（中期趋势）",
+        "meaning": "区间涨幅的中期趋势确认"
+      },
+      {
+        "name": "行业强度",
+        "weight": "0.18",
+        "family": "theme_heat",
+        "meaning": "板块扩散与热度，含过热惩罚"
+      },
+      {
+        "name": "换手",
+        "weight": "0.07",
+        "family": "activity",
+        "meaning": "资金活跃度"
+      },
+      {
+        "name": "估值",
+        "weight": "0.12",
+        "family": "value、stability",
+        "meaning": "估值质量，亏损股为负"
+      },
+      {
+        "name": "风险标签（叠加项）",
+        "weight": "叠加",
+        "family": "stability、risk_coverage",
+        "meaning": "亏损、涨停追高、流动性偏低等惩罚"
+      }
+    ],
+    "factorContrib": [
+      {
+        "name": "资金",
+        "exposure": "0.598",
+        "weight": "0.22",
+        "contrib": 0.1315,
+        "share": "33.9%",
+        "note": "主力资金为正叠加硬筛后承接强度高，是入选的第一驱动"
+      },
+      {
+        "name": "暗盘",
+        "exposure": "0.282",
+        "weight": "0.12",
+        "contrib": 0.0339,
+        "share": "8.7%",
+        "note": "隐蔽吸筹整形按 [1,45] 归一，贡献温和但方向稳定"
+      },
+      {
+        "name": "当日动量",
+        "exposure": "0.281",
+        "weight": "0.13",
+        "contrib": 0.0365,
+        "share": "9.4%",
+        "note": "放量普涨日的建设性正向动量被评分吸收"
+      },
+      {
+        "name": "区间趋势",
+        "exposure": "0.539",
+        "weight": "0.16",
+        "contrib": 0.0863,
+        "share": "22.2%",
+        "note": "中期趋势确认，与源表区间涨跌幅为正的预筛口径一致"
+      },
+      {
+        "name": "行业强度",
+        "exposure": "0.510",
+        "weight": "0.18",
+        "contrib": 0.0919,
+        "share": "23.7%",
+        "note": "板块扩散与热度项，权重次高，与当日 AI 安全主线一致"
+      },
+      {
+        "name": "换手",
+        "exposure": "0.435",
+        "weight": "0.07",
+        "contrib": 0.0305,
+        "share": "7.9%",
+        "note": "资金活跃度项，权重最低但全池为正"
+      },
+      {
+        "name": "估值",
+        "exposure": "-0.187",
+        "weight": "0.12",
+        "contrib": -0.0224,
+        "share": "-5.8%",
+        "note": "估值质量项，亏损股与高位股施压，是主要拖累来源"
+      }
+    ],
+    "factorDev": [
+      {
+        "name": "资金",
+        "sel": 0.598,
+        "pool": 0.0,
+        "dev": 0.598,
+        "note": "评分真正挑出的暴露"
+      },
+      {
+        "name": "暗盘",
+        "sel": 0.282,
+        "pool": 0.0,
+        "dev": 0.282,
+        "note": "偏离有限，池子本身已偏强"
+      },
+      {
+        "name": "当日动量",
+        "sel": 0.281,
+        "pool": -0.0,
+        "dev": 0.281,
+        "note": "偏离有限，池子本身已偏强"
+      },
+      {
+        "name": "区间趋势",
+        "sel": 0.539,
+        "pool": 0.0,
+        "dev": 0.539,
+        "note": "评分真正挑出的暴露"
+      },
+      {
+        "name": "行业强度",
+        "sel": 0.51,
+        "pool": 0.0,
+        "dev": 0.51,
+        "note": "评分真正挑出的暴露"
+      },
+      {
+        "name": "换手",
+        "sel": 0.435,
+        "pool": 0.0,
+        "dev": 0.435,
+        "note": "评分真正挑出的暴露"
+      },
+      {
+        "name": "估值",
+        "sel": -0.187,
+        "pool": -0.0,
+        "dev": -0.187,
+        "note": "偏离有限，池子本身已偏强"
+      }
+    ],
+    "sectorFactors": [
+      {
+        "name": "计算机",
+        "count": 33,
+        "top2": "行业强度、资金",
+        "drag": "估值",
+        "profile": "行业强度 与 资金 双高，估值 相对拖累；入选 33 只，评分靠资金承接与板块扩散"
+      },
+      {
+        "name": "有色金属",
+        "count": 17,
+        "top2": "资金、行业强度",
+        "drag": "当日动量",
+        "profile": "资金 与 行业强度 双高，当日动量 相对拖累；入选 17 只，评分靠资金承接与板块扩散"
+      },
+      {
+        "name": "通信",
+        "count": 14,
+        "top2": "行业强度、资金",
+        "drag": "估值",
+        "profile": "行业强度 与 资金 双高，估值 相对拖累；入选 14 只，评分靠资金承接与板块扩散"
+      },
+      {
+        "name": "国防军工",
+        "count": 12,
+        "top2": "资金、区间趋势",
+        "drag": "估值",
+        "profile": "资金 与 区间趋势 双高，估值 相对拖累；入选 12 只，评分靠资金承接与板块扩散"
+      },
+      {
+        "name": "机械设备",
+        "count": 11,
+        "top2": "资金、区间趋势",
+        "drag": "行业强度",
+        "profile": "资金 与 区间趋势 双高，行业强度 相对拖累；入选 11 只，评分靠资金承接与板块扩散"
+      }
+    ],
+    "headFactors": [
+      {
+        "rank": 5,
+        "name": "远光软件",
+        "industry": "计算机",
+        "score": "0.77",
+        "top2": "行业强度、区间趋势",
+        "drag": "估值",
+        "risk": "无",
+        "meaning": "靠 行业强度 与 区间趋势 入选，估值 为拖累；无风险标签，仍按纪律不追高"
+      },
+      {
+        "rank": 6,
+        "name": "中兴通讯",
+        "industry": "通信",
+        "score": "0.77",
+        "top2": "资金、行业强度",
+        "drag": "区间趋势",
+        "risk": "无",
+        "meaning": "靠 资金 与 行业强度 入选，区间趋势 为拖累；无风险标签，仍按纪律不追高"
+      },
+      {
+        "rank": 7,
+        "name": "中国长城",
+        "industry": "计算机",
+        "score": "0.77",
+        "top2": "资金、行业强度",
+        "drag": "估值",
+        "risk": "无",
+        "meaning": "靠 资金 与 行业强度 入选，估值 为拖累；无风险标签，仍按纪律不追高"
+      },
+      {
+        "rank": 8,
+        "name": "云南铜业",
+        "industry": "有色金属",
+        "score": "0.77",
+        "top2": "资金、区间趋势",
+        "drag": "当日动量",
+        "risk": "无",
+        "meaning": "靠 资金 与 区间趋势 入选，当日动量 为拖累；无风险标签，仍按纪律不追高"
+      },
+      {
+        "rank": 9,
+        "name": "金钼股份",
+        "industry": "有色金属",
+        "score": "0.77",
+        "top2": "区间趋势、资金",
+        "drag": "换手",
+        "risk": "无",
+        "meaning": "靠 区间趋势 与 资金 入选，换手 为拖累；无风险标签，仍按纪律不追高"
+      },
+      {
+        "rank": 10,
+        "name": "华测导航",
+        "industry": "通信",
+        "score": "0.77",
+        "top2": "行业强度、暗盘",
+        "drag": "换手",
+        "risk": "无",
+        "meaning": "靠 行业强度 与 暗盘 入选，换手 为拖累；无风险标签，仍按纪律不追高"
+      }
+    ],
+    "sectorExcess": [
+      {
+        "name": "计算机",
+        "align": "一致（第五节看多，信心 8）",
+        "excess": "T+3 +0.8% ~ +2.6%；T+5 +1.2% ~ +3.8%",
+        "conf": 7,
+        "driver": "行业强度、资金、暗盘",
+        "trigger": "节后 AI 安全与信创主线延续，成交站上 1.3 万亿且涨停维持 60 家以上",
+        "invalidator": "主线高位兑现、涨停腰斩与跌停陡增并主力反转，或主题事件被证伪"
+      },
+      {
+        "name": "通信",
+        "align": "一致（第五节看多，信心 7）",
+        "excess": "T+3 +0.4% ~ +2.0%；T+5 +0.6% ~ +3.0%",
+        "conf": 6,
+        "driver": "资金、行业强度、区间趋势",
+        "trigger": "自主可控与华为算力共振延续，通信设备二级维持全涨",
+        "invalidator": "隔夜费半继续回吐、光模块承压，或权重高低切抽出成长端"
+      },
+      {
+        "name": "有色金属",
+        "align": "一致（第五节看多，信心 7）",
+        "excess": "T+3 +0.2% ~ +1.6%；T+5 +0.3% ~ +2.4%",
+        "conf": 6,
+        "driver": "行业强度、区间趋势、资金",
+        "trigger": "铜价与涨停共振、资源端外围定价逻辑延续",
+        "invalidator": "LME 铝弱势扩散或池内 17 只 100% 入选无分层导致集体回撤"
+      },
+      {
+        "name": "国防军工",
+        "align": "一致（第五节看多，信心 6）",
+        "excess": "T+3 0.0% ~ +1.2%；T+5 −0.2% ~ +1.8%",
+        "conf": 5,
+        "driver": "行业强度、当日动量",
+        "trigger": "主线扩散至军工装备与航天分支",
+        "invalidator": "与 AI 主线相关性弱被抽血，池内 100% 上涨样本回归"
+      },
+      {
+        "name": "机械设备",
+        "align": "未列入多空（中性）",
+        "excess": "T+3 −0.4% ~ +0.9%；T+5 −0.6% ~ +1.2%",
+        "conf": 4,
+        "driver": "区间趋势、换手",
+        "trigger": "机器人产业链主题回暖且一级整体同向",
+        "invalidator": "按一级同向必要条件不成立，或主题热度为软信息未兑现"
+      }
+    ],
+    "portfolio": [
+      {
+        "k": "组合构成",
+        "v": "135 只等权（对齐 T.xlsx 与 selected_codes.txt）；计算机 33、有色金属 17、通信 14，前三个行业 64 只占 47.4%"
+      },
+      {
+        "k": "基准 B 预期",
+        "v": "中证1000 上涨 51%（噪声级偏多），预期幅度区间 −1.80% ~ +1.90%，与 6.1 一致；6.4 同时指出口径亦接近中证500"
+      },
+      {
+        "k": "组合预期绝对收益（T+3 / T+5）",
+        "v": "T+3 −2.2% ~ +3.6%；T+5 −2.8% ~ +5.2%（基准预期叠加预期超额，见 A.2 三情形）"
+      },
+      {
+        "k": "组合预期超额收益",
+        "v": "T+3 −0.6% ~ +1.7%；T+5 −0.8% ~ +2.6%（研究口径情景预期，非回测结果）"
+      },
+      {
+        "k": "跑赢基准的倾向性判断",
+        "v": "中性偏强：入选组合在资金、行业强度与暗盘上相对全池有正偏离，但基准仅噪声级偏多且跨四天假期，不写胜率数字"
+      },
+      {
+        "k": "主要风险覆盖项",
+        "v": "亏损股 12 只占 8.9%、入选率 44%；全池风险标签含流动性偏低 25、亏损 21、涨停追高 7；入选股中 4 只当日下跌或持平；前三个行业集中度 47.4%"
+      }
+    ],
+    "headExcess": [
+      {
+        "rank": 5,
+        "name": "远光软件",
+        "score": "0.77",
+        "ret": "−2.2% ~ +3.7%",
+        "excess": "T+3 -0.4% ~ +1.8%；T+5 -0.2% ~ +2.2%",
+        "mid": 0.7,
+        "conf": 5,
+        "driver": "行业强度、区间趋势",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；估值因子拖累明显，预期超额低于组合均值，高评分不等于高预期超额"
+      },
+      {
+        "rank": 6,
+        "name": "中兴通讯",
+        "score": "0.77",
+        "ret": "−1.9% ~ +4.0%",
+        "excess": "T+3 -0.1% ~ +2.1%；T+5 +0.1% ~ +2.5%",
+        "mid": 1.0,
+        "conf": 6,
+        "driver": "资金、行业强度",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；主导因子结构均衡但存在拖累项，预期超额接近组合均值"
+      },
+      {
+        "rank": 7,
+        "name": "中国长城",
+        "score": "0.77",
+        "ret": "−2.1% ~ +3.8%",
+        "excess": "T+3 -0.3% ~ +1.9%；T+5 -0.1% ~ +2.3%",
+        "mid": 0.8,
+        "conf": 5,
+        "driver": "资金、行业强度",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；估值因子拖累明显，预期超额低于组合均值，高评分不等于高预期超额"
+      },
+      {
+        "rank": 8,
+        "name": "云南铜业",
+        "score": "0.77",
+        "ret": "−2.0% ~ +3.9%",
+        "excess": "T+3 -0.2% ~ +2.0%；T+5 +0.0% ~ +2.4%",
+        "mid": 0.9,
+        "conf": 6,
+        "driver": "资金、区间趋势",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；主导因子结构均衡但存在拖累项，预期超额接近组合均值"
+      },
+      {
+        "rank": 9,
+        "name": "金钼股份",
+        "score": "0.77",
+        "ret": "−1.9% ~ +4.0%",
+        "excess": "T+3 -0.1% ~ +2.1%；T+5 +0.1% ~ +2.5%",
+        "mid": 1.0,
+        "conf": 6,
+        "driver": "区间趋势、资金",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；主导因子结构均衡、无显著拖累，预期超额接近组合均值"
+      },
+      {
+        "rank": 10,
+        "name": "华测导航",
+        "score": "0.77",
+        "ret": "−2.0% ~ +3.9%",
+        "excess": "T+3 -0.2% ~ +2.0%；T+5 +0.0% ~ +2.4%",
+        "mid": 0.9,
+        "conf": 6,
+        "driver": "行业强度、暗盘",
+        "risk": "无风险标签；失效信号：跌破入场日低点或板块热度降温；主导因子结构均衡、无显著拖累，预期超额接近组合均值"
+      }
+    ],
+    "strategy": [
+      {
+        "k": "策略逻辑 selection_logic",
+        "v": "三道硬筛后以资金承接、行业强度与隐蔽吸筹为主轴排序，取评分头部 135 只，主线可追溯与池内实测同向为约束"
+      },
+      {
+        "k": "组合共同风险 portfolio_risk",
+        "v": "前三个行业占 47.4% 的集中风险、AI 安全事件驱动风险、亏损股 12 只与 4 只当日跌或平的背离风险"
+      },
+      {
+        "k": "入场",
+        "v": "不追高；开盘一字涨停不可成交则不建仓，只取评分 0.72 以上头部，回踩承接优先"
+      },
+      {
+        "k": "持有与退出",
+        "v": "T+3 至 T+5 短线窗口；出现涨停腰斩、跌停陡增与主力反转三项同时成立即按纪律 22 判退潮减仓离场"
+      },
+      {
+        "k": "观察项 watch_items",
+        "v": "节后首日成交量能（1.1 万亿分水岭）、AI 安全主线延续、银行与红利权重是否回补"
+      },
+      {
+        "k": "失效信号 invalidators",
+        "v": "假期费半累计回吐 5% 以上或纳指跌 2.5% 以上，六项整体转同向偏弱、异向框架作废；与第九节可证伪条件一致"
+      },
+      {
+        "k": "仓位",
+        "v": "四成左右，与第八节一致；不因本章超额预期上修仓位"
+      }
+    ],
+    "headStrategy": [
+      {
+        "name": "远光软件（第 5 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、行业强度 走弱或主线兑现",
+        "watch": "所属 计算机 板块热度、量能配合与 估值 是否持续"
+      },
+      {
+        "name": "中兴通讯（第 6 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、资金 走弱或主线兑现",
+        "watch": "所属 通信 板块热度、量能配合与 区间趋势 是否持续"
+      },
+      {
+        "name": "中国长城（第 7 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、资金 走弱或主线兑现",
+        "watch": "所属 计算机 板块热度、量能配合与 估值 是否持续"
+      },
+      {
+        "name": "云南铜业（第 8 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、资金 走弱或主线兑现",
+        "watch": "所属 有色金属 板块热度、量能配合与 当日动量 是否持续"
+      },
+      {
+        "name": "金钼股份（第 9 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、区间趋势 走弱或主线兑现",
+        "watch": "所属 有色金属 板块热度、量能配合与 换手 是否持续"
+      },
+      {
+        "name": "华测导航（第 10 名）",
+        "entry": "回踩承接分批，不追 5 日涨幅超 30% 的加速段；开盘一字涨停不建仓",
+        "invalid": "跌破入场日低点、行业强度 走弱或主线兑现",
+        "watch": "所属 通信 板块热度、量能配合与 换手 是否持续"
+      }
+    ],
+    "disclaimer": [
+      "本章为预期性、研究性分析；超额收益区间由当日因子暴露、板块热度与第六节基准推演得到，未经 T+N 后验验真，不构成收益承诺或投资建议。",
+      "数据来源限于当日既有产出物，未运行新增脚本、未引入新增数据源、未改变衰退板块剔除、第四步评分与第五步 T.xlsx 交付。",
+      "板块热度是软信息、不构成硬筛条件；预期超额不得外推为策略能力，池内抗跌或领涨是三道硬筛与源表预筛的产物。",
+      "集中度仅作说明性对照：前三个行业 64 只占 47.4%，存在同一拥挤交易风险；本策略不新增分散覆盖层。",
+      "完整性六项已覆盖：基准口径与超额定义、7 因子贡献分解表、板块层因子暴露、板块层超额预期表、组合层与头部标的超额预期（含 TOP5 至 TOP10 逐只）、策略风格与交易纪律及口径声明。"
+    ]
+  }
+};
+/* DATA:END */
+/* ========================================================================== */
+
+const C={up:'#ef5350',down:'#26a690',cyan:'#00ffff',purple:'#7b61ff',magenta:'#ff00ff',yellow:'#ffd54f',orange:'#ff9800',green:'#4ade80',pink:'#f472b6',dim:'#9a9a9a',grid:'#1a1a1a',flat:'#9a9a9a'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A=(v,d='')=>(v==null||v===undefined)?d:v;
+const cls=v=>v>0?'up':(v<0?'down':'flat');
+const sgn=(v,d=2)=>(v>0?'+':'')+Number(v).toFixed(d)+'%';
+const col=v=>v>0?C.up:(v<0?C.down:C.flat);
+const badge=(t,k)=>'<span class="q-badge b-'+k+'">'+esc(t)+'</span>';
+const panel=(id,title,meta,body)=>'<div class="quant-window q-mb-6"><div class="window-header"><span class="window-title">'+esc(title)+'</span><div class="window-meta">'+(meta||'')+'</div></div><div class="window-content">'+body+'</div></div>';
+const card=(title,body)=>'<div class="q-card"><div class="q-card-title">'+esc(title)+'</div>'+body+'</div>';
+const list=(arr,fmt)=>'<ul class="q-list">'+(arr||[]).map(x=>'<li>'+(fmt?fmt(x):esc(x))+'</li>').join('')+'</ul>';
+const table=(heads,rows)=>'<div style="overflow-x:auto"><table class="q-table"><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+
+/* --- 图表：CSS 横向条 --- */
+function hbars(items,o){
+  o=o||{};const max=o.max||Math.max(1,...items.map(x=>Math.abs(x.value)));
+  return items.map(x=>{const w=Math.min(100,Math.abs(x.value)/max*100);const c=x.color||col(x.value);
+      return '<div class="hbar-row" style="--hbar-label:'+(o.label||150)+'px;--hbar-val:'+(o.val||88)+'px">'+
+        '<div class="hbar-label" title="'+esc(x.label)+'">'+esc(x.label)+'</div>'+
+        '<div class="hbar-track"><div class="hbar-fill" style="width:'+w+'%;background:'+c+'"></div></div>'+
+        '<div class="hbar-val" style="color:'+c+'">'+(x.text||sgn(x.value))+'</div></div>';}).join('');
+}
+/* --- 图表：CSS 零轴偏离条（概率相对 50%） --- */
+function devbars(items,o){
+  o=o||{};const rg=o.range||5;   /* 横轴 50±rg 个百分点为满量程，放大噪声级偏离 */
+  return items.map(x=>{const d=x.value-50,w=Math.min(50,Math.abs(d)/rg*50),left=d<0?50-w:50,c=d>=0?C.up:C.down;
+    return '<div class="dev-row" style="--dev-label:'+(o.label||110)+'px;--dev-val:'+(o.val||90)+'px">'+
+      '<div class="hbar-label">'+esc(x.label)+'</div>'+
+      '<div class="dev-track"><div class="dev-mid"></div><div class="dev-fill" style="left:'+left+'%;width:'+w+'%;background:'+c+'"></div></div>'+
+      '<div class="hbar-val" style="color:'+c+'">'+esc(x.text||(x.value+'%'))+'</div></div>';}).join('');
+}
+/* --- 图表：SVG 半环仪表 --- */
+function gauge(v,label,sub){
+  const cx=130,cy=118,r=92,sw=16;const p=Math.max(0,Math.min(100,v));
+  const arc=(a,b)=>{const rad=t=>t*Math.PI/180;return [cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a)),cx+r*Math.cos(rad(b)),cy+r*Math.sin(rad(b))];};
+  const [x0,y0,x1,y1]=arc(180,180+p*1.8);
+  let ticks='';for(let i=0;i<=10;i++){const [ax,ay,bx,by]=arc(180+i*18,180+i*18);
+    const [ix,iy]=[cx+(r-24)*Math.cos((180+i*18)*Math.PI/180),cy+(r-24)*Math.sin((180+i*18)*Math.PI/180)];
+    ticks+='<line x1="'+(cx+(r-12)*Math.cos((180+i*18)*Math.PI/180))+'" y1="'+(cy+(r-12)*Math.sin((180+i*18)*Math.PI/180))+'" x2="'+(cx+(r-4)*Math.cos((180+i*18)*Math.PI/180))+'" y2="'+(cy+(r-4)*Math.sin((180+i*18)*Math.PI/180))+'" stroke="#2a2a2a" stroke-width="1"/>';}
+  const colv=p>=65?C.up:(p<=35?C.down:C.yellow);
+  return '<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid meet">'+
+    '<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="#141414" stroke-width="'+sw+'"/>'+
+    '<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="url(#gg)" stroke-width="'+sw+'" opacity=".12"/>'+
+    '<defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="'+C.down+'"/><stop offset="50%" stop-color="'+C.yellow+'"/><stop offset="100%" stop-color="'+C.up+'"/></linearGradient></defs>'+
+    ticks+
+    '<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+x1+' '+y1+'" fill="none" stroke="'+colv+'" stroke-width="'+sw+'" stroke-linecap="round" opacity=".9"/>'+
+    '<text x="'+cx+'" y="'+(cy-14)+'" text-anchor="middle" fill="'+colv+'" font-size="40" font-weight="700">'+esc(v)+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="#7a7a7a" font-size="11">'+esc(label||'/ 100')+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+28)+'" text-anchor="middle" fill="#4d4d4d" font-size="10">'+esc(sub||'')+'</text>'+
+    '<text x="'+(cx-r)+'" y="'+(cy+16)+'" fill="#3d3d3d" font-size="9">0</text><text x="'+(cx+r)+'" y="'+(cy+16)+'" text-anchor="end" fill="#3d3d3d" font-size="9">100</text></svg>';
+}
+/* --- 图表：SVG 环形 --- */
+function donut(segs,center,sub){
+  const cx=110,cy=110,r=74,sw=22,total=segs.reduce((s,x)=>s+x.value,0)||1;let a=-90,paths='';
+  segs.forEach(s=>{const sweep=s.value/total*360,b=a+sweep;
+    const p=(ang)=>[cx+r*Math.cos(ang*Math.PI/180),cy+r*Math.sin(ang*Math.PI/180)];
+    const [x1,y1]=p(a),[x2,y2]=p(b);
+    paths+='<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 '+(sweep>180?1:0)+' 1 '+x2+' '+y2+'" fill="none" stroke="'+s.color+'" stroke-width="'+sw+'" opacity=".88"/>';
+    a=b;});
+  return '<svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#141414" stroke-width="'+sw+'"/>'+paths+
+    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" fill="#e0e0e0" font-size="26" font-weight="700">'+esc(center)+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+20)+'" text-anchor="middle" fill="#4d4d4d" font-size="10">'+esc(sub||'')+'</text></svg>';
+}
+/* --- 图表：SVG 漏斗 --- */
+function funnel(stages){
+  const W=760,rowH=34,pad=4,H=stages.length*rowH+12,max=Math.max(1,...stages.map(s=>s.remain));
+  let out='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+  stages.forEach((s,i)=>{const w=Math.max(30,s.remain/max*(W-260)),x=170,y=i*rowH+pad;
+    const c=i===stages.length-1?C.up:(i===0?C.cyan:C.purple);
+    out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(rowH-8)+'" fill="'+c+'" opacity="'+(0.16+i/(stages.length*4))+'" stroke="'+c+'" stroke-opacity=".45" stroke-width="1"/>';
+    out+='<text x="8" y="'+(y+17)+'" fill="#9a9a9a" font-size="11">'+esc(s.stage)+'</text>';
+    out+='<text x="'+(x+w+10)+'" y="'+(y+17)+'" fill="'+c+'" font-size="12" font-weight="700">'+esc(s.remain)+'</text>';
+    out+='<text x="'+(W-8)+'" y="'+(y+17)+'" text-anchor="end" fill="#4d4d4d" font-size="10">剔除 '+esc(s.cut)+'</text>';});
+  return out+'</svg>';
+}
+/* --- 图表：SVG 直方图 --- */
+function histogram(bins,unit){
+  const W=720,H=180,base=140,max=Math.max(1,...bins.map(b=>b.count)),bw=(W-40)/bins.length;
+  let out='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="20" y1="'+base+'" x2="'+(W-10)+'" y2="'+base+'" stroke="#2a2a2a" stroke-width="1"/>';
+  bins.forEach((b,i)=>{const h=b.count/max*110,x=24+i*bw;
+    out+='<rect x="'+x+'" y="'+(base-h)+'" width="'+(bw*0.68)+'" height="'+h+'" fill="'+C.cyan+'" opacity=".55" stroke="'+C.cyan+'" stroke-opacity=".7"/>';
+    out+='<text x="'+(x+bw*0.34)+'" y="'+(base-h-5)+'" text-anchor="middle" fill="#22d3ee" font-size="10">'+esc(b.count)+'</text>';
+    out+='<text x="'+(x+bw*0.34)+'" y="'+(base+15)+'" text-anchor="middle" fill="#6a6a6a" font-size="9">'+esc(b.label)+'</text>';});
+  return out+'</svg>';
+}
+/* --- 图表：SVG 区间误差棒 --- */
+function rangeChart(items){
+  /* viewBox 宽度贴近全宽面板实际渲染尺寸，放大倍数约 1，字号与线宽不随容器被等比放大 */
+  const W=1340,rowH=32,H=items.length*rowH+34,lo=Math.min(...items.map(x=>x.lo),-2),hi=Math.max(...items.map(x=>x.hi),2);
+  const X=v=>210+(v-lo)/(hi-lo)*(W-390);
+  let out='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+  out+='<line x1="'+X(0)+'" y1="10" x2="'+X(0)+'" y2="'+(H-24)+'" stroke="#333" stroke-width="1" stroke-dasharray="3 3"/>';
+  out+='<text x="'+X(0)+'" y="'+(H-4)+'" text-anchor="middle" fill="#4d4d4d" font-size="12">0%</text>';
+  items.forEach((x,i)=>{const y=24+i*rowH,a=X(x.lo),b=X(x.hi),c=x.dir==='下跌'?C.down:C.up;
+    out+='<text x="8" y="'+(y+5)+'" fill="#9a9a9a" font-size="13">'+esc(x.name)+'</text>';
+    out+='<line x1="'+a+'" y1="'+y+'" x2="'+b+'" y2="'+y+'" stroke="'+c+'" stroke-width="2" opacity=".75"/>';
+    out+='<line x1="'+a+'" y1="'+(y-5)+'" x2="'+a+'" y2="'+(y+5)+'" stroke="'+c+'" stroke-width="2"/>';
+    out+='<line x1="'+b+'" y1="'+(y-5)+'" x2="'+b+'" y2="'+(y+5)+'" stroke="'+c+'" stroke-width="2"/>';
+    out+='<circle cx="'+X((x.lo+x.hi)/2)+'" cy="'+y+'" r="3.5" fill="'+c+'"/>';
+    out+='<text x="'+(W-8)+'" y="'+(y+5)+'" text-anchor="end" fill="#4d4d4d" font-size="12">'+esc(x.range||'')+'</text>';});
+  return out+'</svg>';
+}
+/* --- 图表：SVG 堆叠条 --- */
+function stacked(segs){
+  const W=1340,H=72;let x=0;
+  let out='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+  segs.forEach(s=>{const w=s.prob/100*W,c=s.color;
+    out+='<rect x="'+x+'" y="10" width="'+(w-2)+'" height="40" fill="'+c+'" opacity=".72" stroke="'+c+'" stroke-opacity=".9"/>';
+    out+='<text x="'+(x+w/2)+'" y="36" text-anchor="middle" fill="#000" font-size="13" font-weight="700">'+esc(s.name)+' '+s.prob+'%</text>';
+    x+=w;});
+  return out+'</svg>';
+}
+
+/* ======================= 各章节渲染 ======================= */
+function renderCore(){
+  const c=REPORT.conclusion;
+  const kpi=c.kpi||[];
+  return panel('CORE-01','【CORE-01】核心结论 · 市场温度总览',
+    '<span class="q-tag">'+esc(REPORT.meta.date)+'</span><span class="q-hint">'+esc(REPORT.meta.subtitle)+'</span>',
+    '<div class="q-grid-2" style="grid-template-columns:300px 1fr">'+
+      '<div class="chart-panel senti-cell">'+gauge(c.sentiment,'情绪评分 / 100',c.sentimentLabel)+'</div>'+
+      '<div>'+
+        '<div class="q-grid-4 q-mb-3">'+
+          card('风险等级','<div style="font-size:24px;font-weight:700;color:'+C.yellow+'">'+esc(c.risk)+'</div>')+
+          card('置信度分数','<div style="font-size:24px;font-weight:700;color:'+C.cyan+'">'+esc(c.confidence)+' <small style="font-size:13px;color:#4d4d4d">/ 100</small></div>')+
+          card('大盘趋势','<div style="font-size:24px;font-weight:700;color:'+C.up+'">'+esc(c.trend)+'</div>')+
+          card('建议仓位','<div style="font-size:24px;font-weight:700;color:'+C.purple+'">'+esc(c.position)+'</div>')+
+        '</div>'+
+        '<div class="q-mb-3">'+badge('沪指下一交易日：'+c.shForecast,'cyan')+'</div>'+
+        (kpi.length?('<div class="q-grid-4">'+kpi.map(k=>card(k.k,'<div style="font-size:20px;font-weight:700" class="'+esc(k.c||'')+'">'+esc(k.v)+'</div>')).join('')+'</div>'):'')+
+      '</div></div>'+
+    '<div class="q-divider"></div>'+
+    '<div class="q-card"><div class="q-card-title">当日形态 · '+esc(c.headline)+'</div><div class="q-note">'+esc(c.narrative)+'</div></div>');
+}
+function renderIndices(){
+  const ix=REPORT.indices||[];
+  const max=Math.max(1,...ix.map(x=>Math.abs(x.pct)));
+  const cards=ix.map(x=>{const k=cls(x.pct),c=col(x.pct);
+    return '<div class="idx-card '+k+'"><div class="idx-name"><span>'+esc(x.name)+'</span><span class="idx-code">'+esc(x.code)+'</span></div>'+
+      '<div class="idx-price '+k+'">'+esc(x.price)+'</div><div class="idx-chg"><span class="idx-pct '+k+'">'+sgn(x.pct)+'</span><span class="idx-amt">'+esc(x.amt)+'</span></div>'+
+      '<div class="idx-bar"><i style="width:'+(Math.abs(x.pct)/max*100)+'%;background:'+c+'"></i></div></div>';}).join('');
+  const bars=hbars(ix.map(x=>({label:x.name,value:x.pct,color:col(x.pct)})),{label:110,val:90});
+  return panel('INDEX-02','【INDEX-02】六大指数 · 当日行情与涨跌对比',
+    '<span class="q-live" style="font-size:13px">● 收盘口径</span><span class="q-tag">红涨绿跌</span>',
+    '<div class="idx-grid q-mb-6">'+cards+'</div><div class="q-grid-2">'+
+      '<div class="chart-panel">'+bars+'<div class="chart-cap">当日涨跌幅横向对比（%）｜中小盘与权重强弱一目了然</div></div>'+
+      '<div class="chart-panel">'+hbars(ix.map(x=>({label:x.name,value:Math.abs(parseFloat(String(x.price).replace(/,/g,''))||0),text:esc(x.price),color:col(x.pct)})),{label:110,val:120})+
+        '<div class="chart-cap">收盘点位横向对比｜条长按点位绝对值缩放，仅作量级参照</div></div>'+
+      '</div></div>');
+}
+function renderMacro(){
+  const m=REPORT.macro||{};
+  const items=(m.items||[]).map(x=>card(x.k,'<div class="q-note">'+esc(x.v)+'</div>')).join('');
+  const rows=(m.news||[]).map(n=>{const k=n.nature.indexOf('利空')>=0?'down':(n.nature.indexOf('利好')>=0?'up':'neutral');
+    return [esc(n.title),badge(n.nature,k),esc(n.scope),esc(n.sectors)];});
+  return panel('MACRO-03','【MACRO-03】宏观环境 · 要点与重要新闻',
+    '<span class="q-tag">'+((m.items||[]).length)+' 项环境要点</span><span class="q-tag">'+((m.news||[]).length)+' 条新闻</span>',
+    '<div class="q-grid-2 q-mb-6">'+items+'</div>'+
+    card('重要新闻与板块影响',table(['新闻','性质','影响范围','受益 / 受损板块'],rows)));
+}
+function renderSectorDiag(){
+  const s=REPORT.sectorDiag||{};
+  const rows=(a)=>a.map(x=>[esc(x.name),badge(x.dir,x.dir==='强'?'up':'down'),esc(x.phase),esc(x.persistence),'<span class="wrap">'+esc(x.logic)+'</span>']);
+  const heat=(s.heat||[]).map(x=>({label:x.name,value:x.pct,color:C.up}));
+  return panel('SECTOR-04','【SECTOR-04】板块诊断 · 强弱 / 估值 / 轮动 / 热度',
+    '<span class="q-tag">强势 '+((s.strong||[]).length)+'</span><span class="q-tag">弱势 '+((s.weak||[]).length)+'</span>',
+    '<div class="q-grid-2 q-mb-6">'+
+      card('强势板块',table(['板块','方向','阶段','持续性','逻辑'],rows(s.strong||[])))+
+      card('弱势板块',table(['板块','方向','阶段','持续性','逻辑'],rows(s.weak||[])))+
+    '</div>'+
+    '<div class="q-grid-2" style="align-items:start">'+
+      card('板块估值与轮动',list(s.valuation||[],x=>'<b>'+esc(x.k)+'：</b>'+esc(x.v))+(s.rotationNext?'<div class="q-note" style="margin-top:8px"><b>下一个可能轮动的板块：</b>'+esc(s.rotationNext)+'</div>':''))+
+      '<div class="chart-panel">'+hbars(heat,{label:150,val:80})+'<div class="chart-cap">概念 / 板块热度与涨幅（%）</div></div>'+
+    '</div>');
+}
+function renderSentiment(){
+  const s=REPORT.sentiment||{},b=s.breadth||{};
+  const chips=(s.chips||[]).map(x=>'<div class="senti-chip"><div class="k"><span>'+esc(x.k)+'</span><span class="sub">'+esc(x.sub)+'</span></div>'+
+    '<div class="v '+esc(x.c||'')+'">'+esc(x.v)+'</div><div class="bar"><i style="width:'+Math.min(100,x.pct||0)+'%;background:'+(x.c==='q-c-up'?C.up:(x.c==='q-c-down'?C.down:C.cyan))+'"></i></div></div>').join('');
+  const segs=[{name:'上涨',value:b.up||0,color:C.up},{name:'下跌',value:b.down||0,color:C.down}];
+  return panel('SENTI-05','【SENTI-05】市场情绪 · 广度 / 赚钱效应 / 活跃度',
+    '<span class="q-live-warn" style="font-size:13px">● 情绪指标</span><span class="q-tag">封板率 '+esc(s.sealRate)+'%</span>',
+    '<div class="senti-grid q-mb-6">'+chips+'</div>'+
+    '<div class="q-grid-3 q-mb-6">'+
+      '<div class="chart-panel senti-cell"><div style="max-width:220px;width:100%;margin:0 auto">'+donut(segs,(b.upPct||50)+'%','上涨家数占比')+'<div class="chart-cap">'+esc(b.up)+' 涨 / '+esc(b.down)+' 跌</div></div></div>'+
+      '<div class="chart-panel senti-cell">'+hbars([{label:'涨停家数',value:s.limitUp||0,text:esc(s.limitUp)+' 家',color:C.up},{label:'跌停家数',value:s.limitDown||0,text:esc(s.limitDown)+' 家',color:C.down},{label:'昨日涨停',value:s.prevLimitUp||0,text:esc(s.prevLimitUp)+' 家',color:C.orange},{label:'连板高度',value:s.boardHeight||0,text:esc(s.boardHeight)+' 板',color:C.purple}],{label:110,val:90})+
+        '<div class="chart-cap">情绪指标对比｜昨日涨停表现 '+sgn(s.prevLimitPerf||0)+'</div></div>'+
+      '<div class="q-card senti-cell"><div class="q-card-title">恐慌贪婪指数</div><div class="q-note"><b>'+esc(s.fearGreed)+'</b></div></div>'+
+    '</div>'+
+    '<div class="q-grid-3">'+
+      '<div class="q-card senti-cell"><div class="q-card-title">热点 TOP 与持续性</div>'+list(s.hotspots||[],x=>'<b>'+esc(x.name)+'</b> · 持续性 '+esc(x.persistence))+'</div>'+
+      '<div class="q-card senti-cell"><div class="q-card-title">市场活跃度与赚钱效应</div><div class="q-note">'+esc(s.activity)+'</div></div>'+
+      '<div class="q-card senti-cell"><div class="q-card-title">换手率与量比</div>'+table(['指数','换手率','量比'],(s.turnovers||[]).map(x=>[esc(x.name),x.turn+'%',String(x.ratio)]))+'</div>'+
+    '</div>');
+}
+function renderSectorForecast(){
+  const f=REPORT.sectorForecast||{};
+  const bull=(f.bull||[]).map(x=>({label:x.name,value:x.confidence,text:x.confidence+'/10',color:C.up}));
+  const bear=(f.bear||[]).map(x=>({label:x.name,value:x.confidence,text:x.confidence+'/10',color:C.down}));
+  const h=h=>h.map(x=>({label:x.name,value:x.pct,color:x.pct>0?C.up:C.down}));
+  return panel('FORECAST-06','【FORECAST-06】板块多空预测 · 信心度 / 轮动 / 热度排行',
+    '<span class="q-tag">看多 '+((f.bull||[]).length)+'</span><span class="q-tag">看空 '+((f.bear||[]).length)+'</span><span class="q-tag">中性 '+((f.neutral||[]).length)+'</span>',
+    '<div class="q-grid-2 q-mb-6">'+
+      '<div class="chart-panel">'+hbars(bull,{label:170,val:70,max:10})+'<div class="chart-cap">看多板块信心度（1-10）</div></div>'+
+      '<div class="chart-panel">'+hbars(bear,{label:170,val:70,max:10})+'<div class="chart-cap">看空板块信心度（1-10）</div></div>'+
+    '</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      card('看多板块 · 理由与风险',table(['板块','信心度','推荐理由','风险提示'],(f.bull||[]).map(x=>[esc(x.name),'<span class="q-c-up">'+x.confidence+'</span>','<span class="wrap">'+esc(x.reason)+'</span>',esc(x.risk)])))+
+      card('看空板块 · 理由与风险',table(['板块','信心度','推荐理由','风险提示'],(f.bear||[]).map(x=>[esc(x.name),'<span class="q-c-down">'+x.confidence+'</span>','<span class="wrap">'+esc(x.reason)+'</span>',esc(x.risk)])))+
+    '</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      card('中性板块',table(['板块','理由'],(f.neutral||[]).map(x=>[esc(x.name),'<span class="wrap">'+esc(x.reason)+'</span>'])))+
+      card('板块轮动预测',table(['板块','阶段','时间窗口','轮动逻辑','操作建议'],(f.rotation||[]).map(x=>[esc(x.name),badge(x.phase,x.phase==='衰退'?'down':(x.phase==='强势'?'up':'cyan')),esc(x.window),'<span class="wrap">'+esc(x.logic)+'</span>',esc(x.advice)])))+
+    '</div>'+
+    '<div class="q-grid-3">'+
+      '<div class="chart-panel">'+hbars(h((f.heat||{}).hottest||[]),{label:140,val:80})+'<div class="chart-cap">最热 TOP5（%）</div></div>'+
+      '<div class="chart-panel">'+hbars(h((f.heat||{}).warming||[]),{label:140,val:80})+'<div class="chart-cap">升温 TOP5（%）</div></div>'+
+      card('降温 TOP3',list((f.heat||{}).cooling||[]))+
+    '</div>');
+}
+function renderIndexForecast(){
+  const f=REPORT.indexForecast||{},it=f.items||[];
+  const dev=devbars(it.map(x=>({label:x.name,value:x.prob,text:x.prob+'% '+(x.dir==='下跌'?'跌':'涨')})),{range:5});
+  const conf=hbars(it.map(x=>({label:x.name,value:x.conf,text:x.conf+'/100',color:C.purple})),{label:110,val:90,max:100});
+  const sc=(f.scenarios||[]).map((x,i)=>({...x,color:[C.up,C.cyan,C.down][i]||C.purple}));
+  return panel('IDXFORECAST-07','【IDXFORECAST-07】下一交易日六大指数涨跌预测（强制项）',
+    '<span class="q-tag">预测日期 '+esc(f.date)+'</span><span class="q-live" style="font-size:13px">● 六项逐项必填</span>',
+    '<div class="q-mb-6 fc-verdict '+((f.items||[])[0]&&f.items[0].dir==='下跌'?'down':'up')+'">'+esc(f.note||'')+'</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      '<div class="chart-panel">'+dev+'<div class="chart-cap">上涨概率相对 50% 基准的偏离（横轴 45% 至 55%，按 ±5 个百分点满量程放大；左侧绿=判跌，右侧红=判涨）</div><div class="legend"><span><i style="background:'+C.up+'"></i>判涨</span><span><i style="background:'+C.down+'"></i>判跌</span><span><i style="background:#333"></i>50% 基准线</span></div></div>'+
+      '<div class="chart-panel">'+conf+'<div class="chart-cap">预测置信度（/100）｜概率是分布判断，置信度是依据充分性自评</div></div>'+
+    '</div>'+
+    '<div class="chart-panel q-mb-6">'+rangeChart(it.map(x=>({name:x.name,lo:x.lo,hi:x.hi,dir:x.dir,range:x.range})))+'<div class="chart-cap">预期幅度区间（%）｜圆点为区间中点，虚线为 0 轴</div></div>'+
+    '<div class="q-mb-6">'+card('预测结论表',table(['指数','方向','上涨概率','置信度','预期幅度区间','一句话依据'],it.map(x=>[esc(x.name),badge(x.dir,x.dir==='下跌'?'down':'up'),'<span class="'+(x.dir==='下跌'?'q-c-down':'q-c-up')+'">'+x.prob+'%</span>',String(x.conf),esc(x.range),'<span class="wrap">'+esc(x.reason)+'</span>'])))+'</div>'+
+    '<div class="q-mb-6">'+card('情景推演（以上证指数为基准）','<div class="chart-panel" style="border:none;padding:0">'+stacked(sc)+'</div>'+table(['情景','概率','触发条件','应对'],sc.map(x=>[esc(x.name),'<span style="color:'+x.color+'">'+x.prob+'%</span>','<span class="wrap">'+esc(x.trigger)+'</span>',esc(x.action)])))+'</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      card('支撑上涨的因素',list(f.support||[]))+
+      card('压制上涨的因素',list(f.resist||[]))+
+    '</div>'+
+    '<div class="q-grid-2">'+
+      card('指数间差异的来源',list(f.differences||[]))+
+      '<div>'+card('关键变量 / 观察点',list(f.keyVars||[]))+'<div style="height:10px"></div>'+
+        card('历史类比与自洽校验','<div class="q-note">'+esc(f.history||'')+'</div><div class="q-divider"></div><div class="q-note">'+esc(f.selfCheck||'')+'</div>')+'</div>'+
+    '</div>');
+}
+function renderDeclining(){
+  const d=REPORT.declining||{};
+  return panel('DECLINING-08','【DECLINING-08】衰退板块名单 · 双口径三条件校验',
+    '<span class="q-live-warn" style="font-size:13px">● 选股流程直接输入</span>',
+    '<div class="q-grid-2">'+
+      card('判定名单',table(['衰退板块','判定依据','信心度'],(d.items||[]).map(x=>[esc(x.name),'<span class="wrap">'+esc(x.basis)+'</span>',esc(x.confidence)])))+
+      '<div>'+card('三条件齐备',list(d.conditions||[]))+
+        '<div style="height:10px"></div>'+card('用于脚本的名单','<div class="q-code">'+esc(d.scriptNames||'')+'</div><div class="chart-cap">直接复制给 apply_sector_filter.py --declining</div>')+
+        '<div style="height:10px"></div>'+card('双口径校验与保留项','<div class="q-note">'+esc(d.crossCheck||'')+'</div>')+'</div>'+
+    '</div>');
+}
+function renderAdviceRisk(){
+  const a=REPORT.advice||{},r=REPORT.risks||{};
+  return panel('ADVICE-09','【ADVICE-09 / RISK-10】操作建议与风险提示',
+    '<span class="q-tag">配置 · 仓位 · 证伪信号</span>',
+    '<div class="q-grid-2">'+
+      card('操作建议','<div class="q-note"><b>配置思路：</b>'+esc(a.idea)+'</div><div class="q-divider"></div>'+
+        '<div class="q-note"><b>重点关注板块：</b>'+((a.focus||[]).map(esc).join('、'))+'</div>'+
+        '<div class="q-note"><b>规避板块：</b>'+((a.avoid||[]).map(esc).join('、'))+'</div>'+
+        '<div class="q-note"><b>仓位：</b>'+esc(a.position)+' ｜ <b>持有周期：</b>'+esc(a.period)+'</div>')+
+      '<div>'+card('主要风险点',list(r.points||[]))+'<div style="height:10px"></div>'+
+        card('可能证伪本报告结论的信号',list(r.falsify||[]))+'</div>'+
+    '</div>');
+}
+function renderAppendix(){
+  const a=REPORT.appendix||{},sd=a.scoreDist||{};
+  const ind=(a.industryDist||[]).map(x=>({label:x.name,value:x.count,text:x.count+' 只',color:C.cyan}));
+  return panel('APPENDIX-11','【APPENDIX-11】数据链漏斗与入选质量',
+    '<span class="q-tag">口径变更 · 漏斗 · 评分分布 · 交付校验</span>',
+    '<div class="q-card q-mb-6"><div class="q-card-title">口径变更说明</div><div class="q-note">'+esc(a.changeNote||'')+'</div></div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      '<div class="chart-panel">'+funnel(a.funnel||[])+'<div class="chart-cap">数据链漏斗（各阶段剩余只数）</div></div>'+
+      '<div class="chart-panel">'+histogram(a.histBins||[],'评分')+'<div class="chart-cap">入选评分累积分布（只数）｜均值 '+esc(sd.mean)+'、范围 '+esc(sd.min)+' 至 '+esc(sd.max)+'</div></div>'+
+    '</div>'+
+    '<div class="q-grid-3 q-mb-6">'+
+      card('评分分位','<div class="q-note">p10 '+esc(sd.p10)+' ｜ p25 '+esc(sd.p25)+' ｜ 中位 '+esc(sd.median)+' ｜ p75 '+esc(sd.p75)+' ｜ p90 '+esc(sd.p90)+'<br>≥0.75 共 '+esc(sd.ge75)+' 只 ｜ ≥0.72 共 '+esc(sd.ge72)+' 只 ｜ <0.70 共 '+esc(sd.lt70)+' 只</div>')+
+      card('亏损股与风险标签','<div class="q-note">全池 '+esc((a.loss||{}).pool)+' 只、入选 '+esc((a.loss||{}).picked)+' 只、占比 '+esc((a.loss||{}).pct)+'、入选率 '+esc((a.loss||{}).rate)+'</div><div class="q-divider"></div>'+list(a.riskTags||[]))+
+      card('当日下跌或持平却入选',list(a.downFlat||[]))+
+    '</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      '<div class="chart-panel">'+hbars(ind,{label:140,val:80})+'<div class="chart-cap">入选一级行业分布（只数）</div></div>'+
+      card('入选 TOP10',table(['股票简称','评分','一级行业'],(a.top10||[]).map(x=>[esc(x.name),'<span class="q-c-up">'+esc(x.score)+'</span>',esc(x.industry)])))+
+    '</div>'+
+    '<div class="q-grid-2">'+
+      card('源表列结构核对','<div class="q-note">'+esc(a.columnsNote||'')+'</div>')+
+      card('交付校验','<div class="q-note">'+esc(a.deliveryCheck||'')+'</div>')+
+    '</div>');
+}
+function renderSource(){
+  return panel('SOURCE-12','【SOURCE-12】收评与数据源口径说明',
+    '<span class="q-tag">多源交叉验证</span>',
+    '<div class="q-card"><div class="q-note">'+esc(REPORT.sourceNote||'')+'</div></div>');
+}
+function renderAttribution(){
+  const a=REPORT.attribution;if(!a)return '';
+  const S=x=>esc(x==null?'':x);
+  const N=(x,d)=>Number(x||0).toFixed(d==null?3:d);
+  const fmt=(x,d)=>(Number(x)>=0?'+':'')+N(x,d);
+  const rw=(arr,fn)=>(arr||[]).map(fn);
+  const tone=v=>Number(v)>=0?C.up:C.down;
+  /* A.1 / A.2 */
+  const styleTable=table(['维度','当日取值','说明'],rw(a.style,x=>[S(x.k),S(x.v),'<span class="wrap">'+S(x.note)+'</span>']));
+  const basisCard=card('A.2 基准口径与超额收益定义',list(a.basis||[])+
+    '<div class="chart-cap">基准 B：'+S(a.benchmark)+'　'+S(a.benchmarkNote)+'</div>');
+  const scenTable=table(['大盘情形','基准 B 预期','组合绝对收益','组合预期超额','说明'],
+    rw(a.scenarios,x=>[S(x.name),S(x.bench),S(x.port),S(x.excess),'<span class="wrap">'+S(x.note)+'</span>']));
+  /* A.3 因子归因 */
+  const weightTable=table(['本策略因子','权重','参考因子族','经济含义'],
+    rw(a.factorWeights,x=>[S(x.name),S(x.weight),S(x.family),'<span class="wrap">'+S(x.meaning)+'</span>']));
+  const fc=(a.factorContrib||[]).map(x=>({label:x.name,value:Number(x.contrib),text:fmt(x.contrib),color:tone(x.contrib)}));
+  const fcTable=table(['因子','平均暴露','权重','贡献','占净贡献比','解读'],
+    rw(a.factorContrib,x=>[S(x.name),S(x.exposure),S(x.weight),'<span style="color:'+tone(x.contrib)+'">'+fmt(x.contrib)+'</span>',S(x.share),'<span class="wrap">'+S(x.note)+'</span>']));
+  const dev=(a.factorDev||[]).map(x=>({label:x.name,value:Number(x.dev),text:fmt(x.dev),color:tone(x.dev)}));
+  const sectorFactorsTable=table(['板块','入选数','主导因子前二','拖累因子','因子画像'],
+    rw(a.sectorFactors,x=>[S(x.name),S(x.count),S(x.top2),S(x.drag),'<span class="wrap">'+S(x.profile)+'</span>']));
+  const headFactorsTable=table(['排名','股票简称','一级行业','评分','贡献前二因子','主要拖累因子','风险标签','策略含义'],
+    rw(a.headFactors,x=>[S(x.rank),S(x.name),S(x.industry),S(x.score),S(x.top2),S(x.drag),S(x.risk),'<span class="wrap">'+S(x.meaning)+'</span>']));
+  /* A.4 / A.5 超额收益预期 */
+  const sectorExcessTable=table(['板块','与第五节多空一致','相对基准 B 的 T+3 / T+5 预期超额区间','信心度(1-10)','驱动因子','触发条件','证伪条件'],
+    rw(a.sectorExcess,x=>[S(x.name),S(x.align),S(x.excess),S(x.conf),S(x.driver),'<span class="wrap">'+S(x.trigger)+'</span>','<span class="wrap">'+S(x.invalidator)+'</span>']));
+  const portfolioTable=table(['项目','当日口径'],rw(a.portfolio,x=>[S(x.k),'<span class="wrap">'+S(x.v)+'</span>']));
+  const headMid=(a.headExcess||[]).map(x=>({label:x.name,value:Number(x.mid||0),text:fmt(x.mid,1)+'%',color:tone(x.mid||0)}));
+  const headExcessTable=table(['排名','股票简称','评分','T+3 / T+5 预期收益区间','预期超额收益区间','信心度(1-10)','主要驱动因子','风险标签与失效信号'],
+    rw(a.headExcess,x=>[S(x.rank),S(x.name),S(x.score),S(x.ret),S(x.excess),S(x.conf),S(x.driver),'<span class="wrap">'+S(x.risk)+'</span>']));
+  /* A.6 / A.7 */
+  const strategyTable=table(['维度','当日口径'],rw(a.strategy,x=>[S(x.k),'<span class="wrap">'+S(x.v)+'</span>']));
+  const headStrategyTable=table(['头部标的','入场条件','失效信号','持有期观察项'],
+    rw(a.headStrategy,x=>[S(x.name),'<span class="wrap">'+S(x.entry)+'</span>','<span class="wrap">'+S(x.invalid)+'</span>','<span class="wrap">'+S(x.watch)+'</span>']));
+  const body=
+    '<div class="q-card q-mb-6"><div class="q-note">'+S(a.statement)+'</div></div>'+
+    '<div class="q-grid-2 q-mb-6">'+card('A.1 策略定位与风格标签',styleTable)+basisCard+'</div>'+
+    '<div class="q-mb-6">'+card('A.2 以大盘涨跌为基准的三情形推演',scenTable)+'</div>'+
+    '<div class="q-mb-6">'+card('A.3 因子权重与参考因子族对照',weightTable)+'</div>'+
+    '<div class="q-grid-2 q-mb-6">'+
+      '<div class="chart-panel">'+hbars(fc,{label:110,val:100})+'<div class="chart-cap">A.3 入选组合因子贡献＝权重 × 平均暴露（线性复合分分量，不是评分差值）</div></div>'+
+      '<div class="chart-panel">'+hbars(dev,{label:110,val:100})+'<div class="chart-cap">A.3 入选集合平均暴露减去全池平均暴露的因子偏离</div></div>'+
+    '</div>'+
+    '<div class="q-mb-6">'+card('A.3 当日入选组合因子贡献分解（必填表）',fcTable)+'</div>'+
+    '<div class="q-mb-6">'+card('A.3 板块层因子暴露（按所属一级行业，入选数 TOP5）',sectorFactorsTable)+'</div>'+
+    '<div class="q-mb-6">'+card('A.3 头部标的因子归因（评分 TOP5 至 TOP10）',headFactorsTable)+'</div>'+
+    '<div class="q-mb-6">'+card('A.4 板块层超额收益预期（以大盘为基准）',sectorExcessTable)+'</div>'+
+    '<div class="q-grid-2 q-mb-6">'+card('A.5 所选标的组合层超额收益预期',portfolioTable)+
+      '<div class="chart-panel senti-cell">'+hbars(headMid,{label:110,val:100})+'<div class="chart-cap">A.5 头部标的预期超额中枢（评分 TOP5 至 TOP10）；完整区间见下表</div></div>'+
+    '</div>'+
+    '<div class="q-mb-6">'+card('A.5 头部标的超额收益预期（评分 TOP5 至 TOP10）',headExcessTable)+'</div>'+
+    '<div class="q-grid-2 q-mb-6">'+card('A.6 交易策略与执行纪律',strategyTable)+card('A.6 个股层策略（与风险标签一一对应）',headStrategyTable)+'</div>'+
+    card('A.7 口径声明',list(a.disclaimer||[]));
+  return panel('ATTRIBUTION-13','【ATTRIBUTION-13】专题 · 选股策略及因子归因分析',
+    '<span class="q-tag">基准 '+S(a.benchmark)+'</span><span class="q-tag">T+3 / T+5 等权</span>',body);
+}
+function renderAll(){
+  const parts=[renderCore(),renderIndices(),renderMacro(),renderSectorDiag(),renderSentiment(),
+    renderSectorForecast(),renderIndexForecast(),renderDeclining(),renderAdviceRisk(),
+    renderAppendix(),renderSource(),renderAttribution()];
+  document.getElementById('app').innerHTML=parts.join('')+
+    '<div class="q-foot">QUANTUM UI KIT v1.0 · A股每日市场与板块研判 · 与同日 MD / PDF 报告同口径<br>'+
+    '本页为研究口径的可视化展示，不构成投资建议或收益承诺 · 数据区 DATA:START / DATA:END 可替换</div>';
+  document.getElementById('tb-date').textContent=REPORT.meta.date;
+  document.title=REPORT.meta.date+' '+REPORT.meta.title;
+}
+(function(){function tick(){const t=new Date();document.getElementById('tb-time').innerText=t.toLocaleTimeString();}setInterval(tick,1000);tick();renderAll();})();
+</script>
+</body>
+</html>
